@@ -1,0 +1,36 @@
+{% extends "dashboard_base.html" %}
+{% load pb_tags %}
+{% block dash_title %}{{ inc.title }}{% endblock %}
+{% block dash_content %}
+<div class="mb-4"><a href="/relief/" class="text-xs font-semibold" style="color:#ea580c">← Disaster relief</a></div>
+<div class="dash-card p-6 mb-6">
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-2xl font-bold text-text-primary">{{ inc.title }}</h1>
+      <div class="text-sm text-text-muted mt-1 capitalize">{{ inc.disaster_type|cut:"_" }} · {{ inc.severity }} severity · {{ inc.district }}</div>
+    </div>
+    <span class="status-badge status-{{ inc.status }}">{{ inc.status }}</span>
+  </div>
+  {% if inc.description %}<p class="text-sm text-text-secondary mt-4">{{ inc.description }}</p>{% endif %}
+  <div class="grid sm:grid-cols-3 gap-3 mt-4 text-sm">
+    <div><span class="text-text-muted">Affected area:</span> <strong>{{ inc.affected_area|default:"—" }}</strong></div>
+    <div><span class="text-text-muted">Reported:</span> <strong>{{ inc.created_at|date:"M d, Y" }}</strong></div>
+    <div><span class="text-text-muted">Status:</span> <strong class="capitalize">{{ inc.status|cut:"_" }}</strong></div>
+  </div>
+</div>
+
+<h2 class="font-semibold text-text-primary mb-3">Relief requests</h2>
+<div class="space-y-3">
+  {% for rr in requests %}
+  <a href="/relief/requests/{{ rr.id }}/" class="dash-card p-4 flex items-center gap-4 hover:shadow-md transition-shadow">
+    <div class="flex-1 min-w-0">
+      <div class="font-semibold text-text-primary">{{ rr.title }}</div>
+      <div class="text-xs text-text-muted">{{ rr.location_name }} · {{ rr.priority|title }}</div>
+    </div>
+    <span class="status-badge status-{{ rr.status }}">{{ rr.status|cut:"_" }}</span>
+  </a>
+  {% empty %}
+  <div class="pb-empty"><p class="font-medium text-text-secondary">No relief requests for this incident yet.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

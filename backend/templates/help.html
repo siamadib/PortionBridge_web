@@ -1,0 +1,26 @@
+{% extends "dashboard_base.html" %}
+{% load pb_tags %}
+{% block dash_title %}Help{% endblock %}
+{% block dash_content %}
+<div class="max-w-2xl">
+  <h1 class="font-serif text-2xl font-bold text-text-primary mb-2">Help & FAQ</h1>
+  <div class="dash-card p-6 space-y-5 text-sm text-text-secondary">
+    <div>
+      <h3 class="font-semibold text-text-primary">How do donations work?</h3>
+      <p class="mt-1">Create a donation with pickup details. A volunteer accepts it, collects the items, and delivers them to the zone. You can track every status change.</p>
+    </div>
+    <div>
+      <h3 class="font-semibold text-text-primary">How do I become a volunteer?</h3>
+      <p class="mt-1">Register with the volunteer role, complete your profile, and optionally create or join a zone team. Pending donations appear under Opportunities.</p>
+    </div>
+    <div>
+      <h3 class="font-semibold text-text-primary">What is Disaster Relief?</h3>
+      <p class="mt-1">During emergencies, approved relief requests list needed items. Donors pledge quantities; volunteers handle pickup and delivery with verification.</p>
+    </div>
+    <div>
+      <h3 class="font-semibold text-text-primary">Need more help?</h3>
+      <p class="mt-1">Open a <a href="/support/" class="font-semibold" style="color:#ea580c">support ticket</a> and our team will respond.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Style 3 — Dark Premium (Preview)</title>
+<link rel="stylesheet" href="/static/css/app.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:#0d0805;color:#f5ede4}
+  .serif{font-family:'Fraunces',Georgia,serif}
+  .glass{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(12px)}
+  .glow{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
+  .btn-o{background:linear-gradient(135deg,#fb923c,#f97316,#ea580c);box-shadow:0 0 30px rgba(249,115,22,.35),inset 0 1px 0 rgba(255,255,255,.2)}
+  .btn-o:hover{filter:brightness(1.1)}
+  .ring-line{border:1px solid rgba(249,115,22,.25)}
+  .hairline{border-color:rgba(255,255,255,.08)}
+  @keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.4}}
+  .live-dot{animation:pulse-dot 1.6s ease-in-out infinite}
+  .num{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body class="antialiased">
+
+<!-- NAV -->
+<header class="fixed top-0 inset-x-0 z-50 px-4 pt-4">
+  <div class="glass max-w-5xl mx-auto flex items-center justify-between px-5 h-14 rounded-full">
+    <a href="#" class="flex items-center gap-2">
+      <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#fb923c] to-[#ea580c] flex items-center justify-center text-white font-black text-sm">P</span>
+      <span class="serif font-semibold text-lg">PortionBridge</span>
+    </a>
+    <nav class="hidden md:flex gap-8 text-sm text-white/50">
+      <a href="#impact" class="hover:text-[#fdba74] transition">Impact</a>
+      <a href="#how" class="hover:text-[#fdba74] transition">How it works</a>
+      <a href="#zones" class="hover:text-[#fdba74] transition">Zones</a>
+    </nav>
+    <a href="#" class="btn-o text-sm font-bold text-[#1a0e02] px-5 py-2 rounded-full">Donate</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="relative min-h-screen flex items-center pt-28 pb-20 overflow-hidden">
+  <div class="glow w-[600px] h-[500px] bg-[#ea580c]/25 -top-40 -right-40"></div>
+  <div class="glow w-[500px] h-[500px] bg-[#c2410c]/20 bottom-0 -left-52"></div>
+  <div class="absolute inset-0 opacity-[0.04]" style="background-image:radial-gradient(rgba(253,186,116,.6) 1px,transparent 1px);background-size:32px 32px"></div>
+
+  <div class="max-w-6xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center relative">
+    <div>
+      <div class="inline-flex items-center gap-2 glass rounded-full px-4 py-1.5 text-xs font-semibold text-[#fdba74] mb-8">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>
+        847 volunteers active tonight
+      </div>
+      <h1 class="serif text-5xl md:text-6xl font-medium leading-[1.08] text-white">
+        Every spare meal<br/>has a <span class="italic text-transparent bg-clip-text" style="background-image:linear-gradient(90deg,#fdba74,#f97316)">destination.</span>
+      </h1>
+      <p class="mt-6 text-white/50 text-lg max-w-md leading-relaxed">
+        PortionBridge is Bangladesh's donation network — donors post extras, verified volunteers deliver them, and every handover is tracked.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="#" class="btn-o font-bold px-8 py-4 rounded-2xl text-[#1a0e02]">Donate food or clothes</a>
+        <a href="#" class="glass font-semibold px-8 py-4 rounded-2xl text-white/80 hover:text-white hover:bg-white/10 transition">Become a volunteer</a>
+      </div>
+    </div>
+
+    <!-- live feed card -->
+    <div class="relative">
+      <div class="absolute -inset-6 rounded-[2.5rem] ring-line"></div>
+      <div class="glass rounded-[2rem] p-6 relative">
+        <div class="flex items-center justify-between mb-6">
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-white/40">Live activity</span>
+          <span class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>LIVE</span>
+        </div>
+        <div class="space-y-3">
+          <div class="flex items-center gap-4 p-4 rounded-2xl bg-white/5">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#fb923c]/30 to-[#ea580c]/30 flex items-center justify-center text-lg">🍛</div>
+            <div class="flex-1"><div class="text-sm font-semibold">Biryani ×8 — Mohammadpur</div><div class="text-xs text-white/40">Picked up 4 min ago</div></div>
+            <span class="text-[10px] font-bold text-emerald-400 bg-emerald-400/10 px-2 py-1 rounded-full">DELIVERED</span>
+          </div>
+          <div class="flex items-center gap-4 p-4 rounded-2xl bg-white/5">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#fb923c]/30 to-[#ea580c]/30 flex items-center justify-center text-lg">👕</div>
+            <div class="flex-1"><div class="text-sm font-semibold">Winter jackets ×12 — Mirpur</div><div class="text-xs text-white/40">On the way</div></div>
+            <span class="text-[10px] font-bold text-[#fdba74] bg-[#fdba74]/10 px-2 py-1 rounded-full">IN TRANSIT</span>
+          </div>
+          <div class="flex items-center gap-4 p-4 rounded-2xl bg-white/5">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#fb923c]/30 to-[#ea580c]/30 flex items-center justify-center text-lg">🍚</div>
+            <div class="flex-1"><div class="text-sm font-semibold">Rice bags ×5 — Uttara</div><div class="text-xs text-white/40">New donation</div></div>
+            <span class="text-[10px] font-bold text-white/50 bg-white/10 px-2 py-1 rounded-full">PENDING</span>
+          </div>
+        </div>
+        <div class="mt-6 pt-5 border-t hairline flex justify-between text-xs text-white/40">
+          <span>Tonight's impact</span>
+          <span class="font-bold text-[#fdba74] num">214 meals · 38 clothing bundles</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section id="impact" class="relative py-28 border-t hairline">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="grid md:grid-cols-4 gap-px bg-white/8 rounded-3xl overflow-hidden ring-line">
+      <div class="bg-[#0d0805] p-10"><div class="serif text-5xl font-medium text-white num">12,480</div><div class="mt-3 text-xs font-semibold uppercase tracking-widest text-white/35">Meals delivered</div></div>
+      <div class="bg-[#0d0805] p-10"><div class="serif text-5xl font-medium text-white num">3,912</div><div class="mt-3 text-xs font-semibold uppercase tracking-widest text-white/35">Clothes donated</div></div>
+      <div class="bg-[#0d0805] p-10"><div class="serif text-5xl font-medium text-white num">862</div><div class="mt-3 text-xs font-semibold uppercase tracking-widest text-white/35">Volunteers</div></div>
+      <div class="bg-[#0d0805] p-10"><div class="serif text-5xl font-medium text-white num">45</div><div class="mt-3 text-xs font-semibold uppercase tracking-widest text-white/35">Zones</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section id="how" class="relative py-28">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="max-w-xl mb-16">
+      <div class="text-xs font-bold uppercase tracking-[0.25em] text-[#fdba74] mb-4">The process</div>
+      <h2 class="serif text-4xl md:text-5xl font-medium text-white">Three steps.<br/>Zero waste.</h2>
+    </div>
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="glass rounded-3xl p-8 relative overflow-hidden group hover:border-[#fb923c]/30 transition">
+        <div class="serif text-7xl font-light text-white/10 absolute -top-4 right-6">01</div>
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#fb923c]/25 to-[#ea580c]/25 flex items-center justify-center text-xl mb-6">📦</div>
+        <h3 class="font-bold text-lg mb-3">List your surplus</h3>
+        <p class="text-sm text-white/45 leading-relaxed">Post food or clothes with photos. Takes under a minute.</p>
+      </div>
+      <div class="glass rounded-3xl p-8 relative overflow-hidden group hover:border-[#fb923c]/30 transition">
+        <div class="serif text-7xl font-light text-white/10 absolute -top-4 right-6">02</div>
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#fb923c]/25 to-[#ea580c]/25 flex items-center justify-center text-xl mb-6">🚴</div>
+        <h3 class="font-bold text-lg mb-3">Volunteer picks up</h3>
+        <p class="text-sm text-white/45 leading-relaxed">Zone-matched, verified volunteers collect with photo proof.</p>
+      </div>
+      <div class="glass rounded-3xl p-8 relative overflow-hidden group hover:border-[#fb923c]/30 transition">
+        <div class="serif text-7xl font-light text-white/10 absolute -top-4 right-6">03</div>
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#fb923c]/25 to-[#ea580c]/25 flex items-center justify-center text-xl mb-6">💛</div>
+        <h3 class="font-bold text-lg mb-3">Delivered & receipted</h3>
+        <p class="text-sm text-white/45 leading-relaxed">Confirmed handover to a verified family. You're notified.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ZONES -->
+<section id="zones" class="relative py-28 border-t hairline">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="flex items-end justify-between mb-12">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-[0.25em] text-[#fdba74] mb-4">Coverage</div>
+        <h2 class="serif text-4xl md:text-5xl font-medium text-white">Zones with<br/>active teams</h2>
+      </div>
+      <a href="#" class="hidden md:block text-sm font-semibold text-[#fdba74] hover:text-white transition">View all zones →</a>
+    </div>
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="glass rounded-3xl p-7">
+        <div class="flex items-center gap-3 mb-5"><span class="w-3 h-3 rounded-full bg-emerald-400 live-dot"></span><span class="font-bold">Dhanmondi</span><span class="ml-auto text-xs text-white/40">Active</span></div>
+        <div class="grid grid-cols-2 gap-4 text-center">
+          <div class="rounded-2xl bg-white/5 p-4"><div class="serif text-2xl text-white">24</div><div class="text-[10px] uppercase tracking-wider text-white/40 mt-1">Volunteers</div></div>
+          <div class="rounded-2xl bg-white/5 p-4"><div class="serif text-2xl text-white">312</div><div class="text-[10px] uppercase tracking-wider text-white/40 mt-1">Completed</div></div>
+        </div>
+      </div>
+      <div class="glass rounded-3xl p-7">
+        <div class="flex items-center gap-3 mb-5"><span class="w-3 h-3 rounded-full bg-emerald-400 live-dot"></span><span class="font-bold">Mirpur</span><span class="ml-auto text-xs text-white/40">Active</span></div>
+        <div class="grid grid-cols-2 gap-4 text-center">
+          <div class="rounded-2xl bg-white/5 p-4"><div class="serif text-2xl text-white">31</div><div class="text-[10px] uppercase tracking-wider text-white/40 mt-1">Volunteers</div></div>
+          <div class="rounded-2xl bg-white/5 p-4"><div class="serif text-2xl text-white">428</div><div class="text-[10px] uppercase tracking-wider text-white/40 mt-1">Completed</div></div>
+        </div>
+      </div>
+      <div class="glass rounded-3xl p-7">
+        <div class="flex items-center gap-3 mb-5"><span class="w-3 h-3 rounded-full bg-white/30"></span><span class="font-bold">Uttara</span><span class="ml-auto text-xs text-white/40">Onboarding</span></div>
+        <div class="grid grid-cols-2 gap-4 text-center">
+          <div class="rounded-2xl bg-white/5 p-4"><div class="serif text-2xl text-white">8</div><div class="text-[10px] uppercase tracking-wider text-white/40 mt-1">Volunteers</div></div>
+          <div class="rounded-2xl bg-white/5 p-4"><div class="serif text-2xl text-white">96</div><div class="text-[10px] uppercase tracking-wider text-white/40 mt-1">Completed</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="relative py-32 overflow-hidden">
+  <div class="glow w-[700px] h-[400px] bg-[#ea580c]/30 top-0 left-1/2 -translate-x-1/2"></div>
+  <div class="max-w-3xl mx-auto px-6 text-center relative">
+    <h2 class="serif text-4xl md:text-6xl font-medium text-white leading-tight">Tonight's surplus<br/>is <span class="italic text-[#fdba74]">someone's meal.</span></h2>
+    <div class="mt-10 flex flex-wrap justify-center gap-4">
+      <a href="#" class="btn-o font-bold px-10 py-4 rounded-2xl text-[#1a0e02] text-lg">Donate now</a>
+      <a href="#" class="glass font-semibold px-10 py-4 rounded-2xl text-white hover:bg-white/10 transition text-lg">Join as volunteer</a>
+    </div>
+  </div>
+</section>
+
+<footer class="border-t hairline py-10">
+  <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-white/35">
+    <span class="serif text-white/60">PortionBridge</span>
+    <span>Wari, Dhaka · © 2026</span>
+  </div>
+</footer>
+
+</body>
+</html>

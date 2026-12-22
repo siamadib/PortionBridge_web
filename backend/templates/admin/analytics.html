@@ -1,0 +1,41 @@
+{% extends "dashboard_base.html" %}
+{% load pb_tags %}
+{% block dash_title %}Analytics{% endblock %}
+{% block dash_content %}
+<div class="mb-6"><h1 class="font-serif text-2xl font-bold text-text-primary">Platform analytics</h1></div>
+
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  {% for k, v in stats.items %}
+  <div class="dash-card p-4"><div class="text-xs font-semibold text-text-muted uppercase mb-1">{{ k|cut:"_"|title }}</div><div class="font-serif text-3xl font-bold text-text-primary">{{ v }}</div></div>
+  {% endfor %}
+</div>
+
+<div class="grid lg:grid-cols-2 gap-6 mb-6">
+  <div class="dash-card p-5">
+    <h2 class="font-semibold text-text-primary mb-4">Donations by category</h2>
+    <table class="dash-table"><thead><tr><th>Category</th><th>Count</th><th>Qty</th></tr></thead><tbody>
+      {% for r in by_cat %}<tr><td class="capitalize font-medium">{{ r.category }}</td><td>{{ r.n }}</td><td>{{ r.qty|default:"—" }}</td></tr>{% empty %}<tr><td colspan="3" class="text-text-muted text-sm py-4">No data</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+  <div class="dash-card p-5">
+    <h2 class="font-semibold text-text-primary mb-4">Donations by status</h2>
+    <table class="dash-table"><thead><tr><th>Status</th><th>Count</th></tr></thead><tbody>
+      {% for r in by_status %}<tr><td><span class="status-badge status-{{ r.status }}">{{ r.status|cut:"_" }}</span></td><td>{{ r.n }}</td></tr>{% empty %}<tr><td colspan="2" class="text-text-muted text-sm py-4">No data</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+</div>
+
+<div class="dash-card p-5">
+  <h2 class="font-semibold text-text-primary mb-4">Monthly donations</h2>
+  <table class="dash-table"><thead><tr><th>Month</th><th>Count</th></tr></thead><tbody>
+    {% for r in monthly %}<tr><td class="font-medium">{{ r.m }}</td><td>{{ r.n }}</td></tr>{% empty %}<tr><td colspan="2" class="text-text-muted text-sm py-4">No data</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+
+<div class="dash-card p-5 mt-6">
+  <h2 class="font-semibold text-text-primary mb-4">Top donors</h2>
+  <table class="dash-table"><thead><tr><th>#</th><th>Donor</th><th>Donations</th><th>Completed</th></tr></thead><tbody>
+    {% for d in top_donors %}<tr><td class="font-mono" style="color:#ea580c">{{ forloop.counter }}</td><td>{{ d.name }}</td><td>{{ d.donations }}</td><td>{{ d.completed_count }}</td></tr>{% empty %}<tr><td colspan="4" class="text-text-muted text-sm py-4">No data</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endblock %}

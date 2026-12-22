@@ -1,0 +1,27 @@
+{% extends "dashboard_base.html" %}
+{% load pb_tags %}
+{% block dash_title %}Settings{% endblock %}
+{% block dash_content %}
+<div class="mb-6"><h1 class="font-serif text-2xl font-bold text-text-primary">Admin settings</h1></div>
+<div class="max-w-2xl space-y-6">
+  <div class="dash-card p-6">
+    <h2 class="font-semibold text-text-primary mb-4">Platform settings</h2>
+    <table class="dash-table mb-4">
+      <thead><tr><th>Key</th><th>Value</th><th>Updated</th></tr></thead>
+      <tbody>
+        {% for s in settings %}
+        <tr><td class="font-mono text-xs">{{ s.setting_key }}</td><td class="text-sm max-w-xs truncate">{{ s.setting_value|truncatechars:60 }}</td><td class="text-text-muted text-xs">{{ s.updated_at|date:"M d, Y" }}</td></tr>
+        {% empty %}
+        <tr><td colspan="3" class="text-text-muted text-sm py-4">No custom settings</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <form method="post" class="flex gap-2">
+      {% csrf_token %}
+      <input name="setting_key" class="pb-input !w-56" placeholder="setting_key" required />
+      <input name="setting_value" class="pb-input flex-1" placeholder="value" />
+      <button class="pb-btn pb-btn-sm">Save</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

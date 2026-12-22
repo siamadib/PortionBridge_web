@@ -1,0 +1,57 @@
+{% extends "dashboard_base.html" %}
+{% load pb_tags %}
+{% block dash_title %}User #{{ target.id }}{% endblock %}
+{% block dash_content %}
+<div class="mb-4"><a href="/admin/users/" class="text-xs font-semibold" style="color:#ea580c">← All users</a></div>
+<div class="grid lg:grid-cols-[340px_1fr] gap-6">
+  <div class="dash-card p-6 h-fit">
+    <div class="flex items-center gap-4 mb-4">
+      {% avatar user=target css_class="w-16 h-16 text-xl" %}
+      <div>
+        <div class="font-semibold text-text-primary">{{ target.name }}</div>
+        <div class="text-sm text-text-muted">{{ target.email }}</div>
+        <span class="status-badge status-{{ target.role }} mt-1">{{ target.role }}</span>
+      </div>
+    </div>
+    <div class="text-sm space-y-1.5">
+      <div><span class="text-text-muted">Phone:</span> {{ target.phone|default:"—" }}</div>
+      <div><span class="text-text-muted">Address:</span> {{ target.address|default:"—" }}</div>
+      <div><span class="text-text-muted">Verified:</span> {% if target.email_verified %}Yes{% else %}No{% endif %}</div>
+      <div><span class="text-text-muted">Banned:</span> {% if target.is_banned %}Yes{% else %}No{% endif %}</div>
+      <div><span class="text-text-muted">Joined:</span> {{ target.created_at|date:"M d, Y" }}</div>
+      <div><span class="text-text-muted">Last login:</span> {{ target.last_login|date:"M d, Y g:i A"|default:"—" }}</div>
+    </div>
+    <form method="post" class="mt-5 space-y-2">
+      {% csrf_token %}
+      <div class="flex gap-2">
+        <select name="role" class="pb-input !w-auto">
+          {% for r in "donor,volunteer,admin"|make_list %}<option value="{{ r }}" {% if target.role == r %}selected{% endif %}>{{ r|title }}</option>{% endfor %}
+        </select>
+        <button name="action" value="role" class="pb-btn pb-btn-sm">Set role</button>
+      </div>
+      <div class="flex gap-2">
+        <button name="action" value="verify" class="pb-btn pb-btn-secondary pb-btn-sm">{% if target.email_verified %}Unverify{% else %}Verify email{% endif %}</button>
+        <button name="action" value="ban" class="pb-btn {% if target.is_banned %}pb-btn-secondary{% else %}pb-btn-danger{% endif %} pb-btn-sm">{% if target.is_banned %}Unban{% else %}Ban user{% endif %}</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="dash-card p-5">
+    <h2 class="font-semibold text-text-primary mb-3">Recent donations</h2>
+    <table class="dash-table">
+      <thead><tr><th>Donation</th><th>Role</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for d in donations %}
+        <tr>
+          <td class="text-sm font-medium">{{ d.title|truncatechars:35 }}</td>
+          <td class="text-xs text-text-muted">{% if d.donor_id == target.id %}Donor{% else %}Volunteer{% endif %}</td>
+          <td><span class="status-badge status-{{ d.status }}">{{ d.status|cut:"_" }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" class="text-text-muted text-sm py-4">No donations</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

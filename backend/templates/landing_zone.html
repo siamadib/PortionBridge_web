@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load pb_tags %}
+{% block title %}{{ zone.name }} — PortionBridge{% endblock %}
+{% block content %}
+<div class="min-h-screen" style="background: linear-gradient(135deg, #ffedd5 0%, #fff1e6 47%, #ffedd5 100%)">
+  <div class="max-w-4xl mx-auto px-4 py-10">
+    <a href="/" class="text-xs font-semibold" style="color:#ea580c">← Back to home</a>
+    <div class="glass-panel rounded-3xl p-6 sm:p-8 mt-4">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h1 class="font-serif text-3xl font-bold text-[#7c2d12]">{{ zone.name }}</h1>
+          <p class="text-[#7c2d12]/60 mt-2">{{ zone.description }}</p>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-semibold {% if zone.status == 'active' %}bg-emerald-50 text-emerald-700{% else %}bg-slate-100 text-slate-600{% endif %}">{{ zone.status }}</span>
+      </div>
+      <div class="flex items-center gap-3 mt-5">
+        {% avatar user=zone.leader css_class="w-11 h-11 text-sm" %}
+        <div class="text-sm"><strong class="text-[#7c2d12]">{{ zone.leader.name }}</strong><div class="text-[#7c2d12]/50 text-xs">Team leader</div></div>
+      </div>
+      <div class="grid grid-cols-3 gap-3 mt-6">
+        <div class="rounded-xl bg-white/60 p-3 text-center"><div class="font-serif text-2xl font-bold text-[#7c2d12]">{{ zone.volunteerCount }}</div><div class="text-xs text-[#7c2d12]/50">Volunteers</div></div>
+        <div class="rounded-xl bg-white/60 p-3 text-center"><div class="font-serif text-2xl font-bold text-[#7c2d12]">{{ zone.stats.completedDonations }}</div><div class="text-xs text-[#7c2d12]/50">Completed</div></div>
+        <div class="rounded-xl bg-white/60 p-3 text-center"><div class="font-serif text-2xl font-bold text-[#7c2d12]">{{ zone.stats.totalDonations }}</div><div class="text-xs text-[#7c2d12]/50">Total</div></div>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6 mt-6">
+      <div class="glass-panel rounded-3xl p-6">
+        <h2 class="font-semibold text-[#7c2d12] mb-3">Members</h2>
+        <div class="space-y-2">
+          {% for m in zone.members %}
+          <div class="flex items-center gap-3">
+            {% if m.photo %}<img src="{{ m.photo }}" class="w-8 h-8 rounded-full object-cover" alt="" />{% else %}<span class="w-8 h-8 rounded-full flex items-center justify-center text-white text-[10px] font-bold" style="background:#ea580c">{{ m.name|first|upper }}</span>{% endif %}
+            <span class="text-sm text-[#7c2d12]">{{ m.name }}</span>
+            {% if m.role == 'leader' %}<span class="text-[10px] font-semibold text-[#ea580c]">LEADER</span>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="glass-panel rounded-3xl p-6">
+        <h2 class="font-semibold text-[#7c2d12] mb-3">Recent donations</h2>
+        <div class="space-y-2">
+          {% for d in zone.recentDonations %}
+          <div class="flex justify-between items-center text-sm py-1.5 border-b border-black/5 last:border-0">
+            <div><span class="text-[#7c2d12] font-medium">{{ d.title }}</span><div class="text-xs text-[#7c2d12]/50">{{ d.donor_name|default:"Anonymous" }}</div></div>
+            <span class="status-badge status-{{ d.status }}">{{ d.status|cut:"_" }}</span>
+          </div>
+          {% empty %}
+          <p class="text-sm text-[#7c2d12]/50">No donations yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

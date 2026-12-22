@@ -1,0 +1,29 @@
+{% extends "dashboard_base.html" %}
+{% load pb_tags %}
+{% block dash_title %}Active Missions{% endblock %}
+{% block dash_content %}
+<div class="mb-6">
+  <h1 class="font-serif text-2xl font-bold text-text-primary">Active missions</h1>
+  <p class="text-sm text-text-muted mt-1">Pickups you're currently handling.</p>
+</div>
+<div class="space-y-3">
+  {% for d in missions %}
+  <div class="dash-card dash-card-hover p-4 flex items-center gap-4">
+    <span class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background:#fff1e6;color:#ea580c">{% icon d.category|yesno:"food,shirt" "w-5 h-5" %}</span>
+    <div class="flex-1 min-w-0">
+      <a href="/donations/{{ d.id }}/" class="font-semibold text-text-primary hover:underline truncate block">{{ d.title }}</a>
+      <div class="text-xs text-text-muted">{{ d.pickup_location|truncatechars:50 }} · {{ d.pickup_date }} · Donor: {{ d.donor.name }}</div>
+    </div>
+    <span class="status-badge status-{{ d.status }}">{{ d.status|cut:"_" }}</span>
+    <a href="/donations/{{ d.id }}/" class="pb-btn pb-btn-sm">Open</a>
+  </div>
+  {% empty %}
+  <div class="pb-empty">
+    <span class="dash-empty-icon">{% icon "navigation" "w-6 h-6" %}</span>
+    <p class="font-semibold text-text-secondary">No active missions</p>
+    <p class="text-sm mt-1 text-text-muted">Check opportunities for new pickups.</p>
+    <a href="/volunteer/opportunities/" class="pb-btn mt-4 pb-btn-sm">Find opportunities</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

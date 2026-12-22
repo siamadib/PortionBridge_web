@@ -1,0 +1,63 @@
+{% extends "dashboard_base.html" %}
+{% load pb_tags %}
+{% block dash_title %}Relief Review{% endblock %}
+{% block dash_content %}
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <h1 class="font-serif text-2xl font-bold text-text-primary">Relief review</h1>
+    <p class="text-sm text-text-muted mt-1">Approve relief requests and manage incidents.</p>
+  </div>
+  <a href="/admin/incidents/create/" class="pb-btn">+ New incident</a>
+</div>
+
+<h2 class="font-semibold text-text-primary mb-3">Relief requests</h2>
+<div class="dash-card overflow-hidden mb-8">
+  <table class="dash-table">
+    <thead><tr><th>Request</th><th>Incident</th><th>Location</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for r in requests %}
+      <tr>
+        <td class="font-medium text-text-primary text-sm">{{ r.title|truncatechars:35 }}<div class="text-xs text-text-muted">{{ r.priority|title }}</div></td>
+        <td class="text-sm">{{ r.incident.title|truncatechars:30 }}</td>
+        <td class="text-sm">{{ r.location_name|truncatechars:30 }}</td>
+        <td><span class="status-badge status-{{ r.status }}">{{ r.status|cut:"_" }}</span></td>
+        <td>
+          <form method="post" action="/admin/relief/requests/{{ r.id }}/action/" class="flex gap-1">
+            {% csrf_token %}
+            {% if r.status == 'pending_review' %}
+            <button name="action" value="approve" class="pb-btn pb-btn-sm">Approve</button>
+            <button name="action" value="reject" class="pb-btn pb-btn-secondary pb-btn-sm">Reject</button>
+            {% elif r.status == 'approved' %}
+            <button name="action" value="close" class="pb-btn pb-btn-sm">Complete</button>
+            {% endif %}
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5"><div class="pb-empty m-4"><p class="font-medium text-text-secondary">No relief requests</p></div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="font-semibold text-text-primary mb-3">Incidents</h2>
+<div class="dash-card overflow-hidden">
+  <table class="dash-table">
+    <thead><tr><th>Incident</th><th>Type</th><th>Severity</th><th>District</th><th>Status</th><th>Created</th></tr></thead>
+    <tbody>
+      {% for i in incidents %}
+      <tr>
+        <td class="font-medium text-text-primary text-sm">{{ i.title|truncatechars:40 }}</td>
+        <td class="text-sm capitalize">{{ i.disaster_type|cut:"_" }}</td>
+        <td><span class="status-badge {% if i.severity == 'critical' %}status-rejected{% elif i.severity == 'high' %}status-pending{% else %}status-default{% endif %}">{{ i.severity }}</span></td>
+        <td class="text-sm">{{ i.district }}</td>
+        <td><span class="status-badge status-{{ i.status }}">{{ i.status }}</span></td>
+        <td class="text-text-muted text-xs">{{ i.created_at|date:"M d, Y" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6"><div class="pb-empty m-4"><p class="font-medium text-text-secondary">No incidents</p></div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

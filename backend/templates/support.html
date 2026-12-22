@@ -1,0 +1,45 @@
+{% extends "dashboard_base.html" %}
+{% load pb_tags %}
+{% block dash_title %}Support{% endblock %}
+{% block dash_content %}
+<div class="mb-6">
+  <h1 class="font-serif text-2xl font-bold text-text-primary">Support</h1>
+  <p class="text-sm text-text-muted mt-1">Get help from the PortionBridge team.</p>
+</div>
+
+<div class="grid lg:grid-cols-[1fr_360px] gap-6">
+  <div class="dash-card divide-y divide-border-subtle">
+    {% for t in tickets %}
+    <a href="/support/{{ t.id }}/" class="flex items-center gap-4 p-4 hover:bg-bg-surface">
+      <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background:#fff1e6;color:#ea580c">{% icon "headset" "w-5 h-5" %}</span>
+      <div class="flex-1 min-w-0">
+        <div class="font-semibold text-text-primary text-sm truncate">{{ t.subject }}</div>
+        <div class="text-xs text-text-muted capitalize">{{ t.category }} · {{ t.priority }} · {{ t.status|cut:"_" }}</div>
+      </div>
+      <span class="text-xs text-text-muted">{{ t.last_message_at|timesince }} ago</span>
+    </a>
+    {% empty %}
+    <div class="pb-empty m-4"><p class="font-medium text-text-secondary">No tickets yet</p></div>
+    {% endfor %}
+  </div>
+
+  <div class="dash-card p-5 h-fit">
+    <h2 class="font-semibold text-text-primary mb-4">New ticket</h2>
+    <form method="post" class="space-y-3">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create" />
+      <div><label class="pb-label">Subject</label><input name="subject" class="pb-input" maxlength="150" required /></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="pb-label">Category</label>
+          <select name="category" class="pb-input">{% for c in categories %}<option value="{{ c }}">{{ c|title }}</option>{% endfor %}</select>
+        </div>
+        <div><label class="pb-label">Priority</label>
+          <select name="priority" class="pb-input">{% for p in priorities %}<option value="{{ p }}">{{ p|title }}</option>{% endfor %}</select>
+        </div>
+      </div>
+      <div><label class="pb-label">Message</label><textarea name="message" class="pb-input" rows="4" required></textarea></div>
+      <button class="pb-btn w-full">Submit ticket</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

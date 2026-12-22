@@ -1,0 +1,37 @@
+{% extends "dashboard_base.html" %}
+{% load pb_tags %}
+{% block dash_title %}Ticket #{{ t.id }}{% endblock %}
+{% block dash_content %}
+<div class="mb-4">
+  <a href="/support/" class="text-xs font-semibold" style="color:#ea580c">← All tickets</a>
+</div>
+<div class="dash-card">
+  <div class="p-4 border-b border-border-subtle">
+    <div class="font-semibold text-text-primary">{{ t.subject }}</div>
+    <div class="text-xs text-text-muted capitalize mt-0.5">{{ t.category }} · {{ t.priority }} · <span class="status-badge status-{{ t.status }}">{{ t.status|cut:"_" }}</span></div>
+  </div>
+  <div class="p-4 space-y-3 max-h-[55vh] overflow-y-auto">
+    {% for m in msgs %}
+    {% if not m.is_internal or is_admin %}
+    <div class="flex {% if m.sender_id == request.user.id %}justify-end{% endif %}">
+      <div class="max-w-[75%] px-4 py-2.5 rounded-2xl text-sm {% if m.sender_id == request.user.id %}text-white rounded-br-sm" style="background:linear-gradient(135deg,#7c2d12,#ea580c)"{% elif m.sender_role == 'admin' %}bg-blue-50 text-blue-900 border border-blue-100 rounded-bl-sm"{% else %}bg-bg-surface text-text-primary rounded-bl-sm"{% endif %}">
+        <div class="text-[10px] font-semibold opacity-70 mb-0.5">{{ m.sender.name }}{% if m.sender_role == 'admin' %} (Support){% endif %}{% if m.is_internal %} · internal{% endif %}</div>
+        {{ m.message }}
+        <div class="text-[10px] mt-1 opacity-60">{{ m.created_at|date:"M d, g:i A" }}</div>
+      </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+  </div>
+  {% if t.status != 'closed' %}
+  <form method="post" class="p-4 border-t border-border-subtle space-y-2">
+    {% csrf_token %}
+    <textarea name="message" class="pb-input" rows="3" placeholder="Write a reply…" required></textarea>
+    {% if is_admin %}
+    <label class="flex items-center gap-2 text-xs text-text-muted"><input type="checkbox" name="internal" value="1" class="accent-[#ea580c]" /> Internal note (hidden from user)</label>
+    {% endif %}
+    <button class="pb-btn">Send</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

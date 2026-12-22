@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load pb_tags %}
+{% block title %}Resend Verification — PortionBridge{% endblock %}
+{% block content %}
+<div class="min-h-screen flex items-center justify-center px-4 py-12" style="background: linear-gradient(135deg, #ffedd5 0%, #fff1e6 47%, #ffedd5 100%)">
+  <div class="w-full max-w-md">
+    <div class="glass-panel rounded-3xl p-6 sm:p-8">
+      <h1 class="font-serif text-2xl font-bold text-[#7c2d12] text-center">Resend verification</h1>
+      <p class="text-[#7c2d12]/60 text-sm text-center mt-1 mb-6">Enter your email to get a new verification link.</p>
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+        <input name="email" type="email" required placeholder="you@example.com"
+               class="w-full px-4 py-2.5 rounded-xl border border-[#ea580c]/15 bg-white/70 text-sm focus:outline-none focus:border-[#ea580c]/50" />
+        <button type="submit" class="w-full py-3 rounded-xl text-white text-sm font-semibold" style="background: linear-gradient(160deg, #fb923c 0%, #f97316 42%, #ea580c 100%)">Send link</button>
+      </form>
+      <div class="mt-5 text-center text-sm text-[#7c2d12]/60">
+        <a href="/login/" class="text-[#ea580c] font-semibold hover:underline">Back to login</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

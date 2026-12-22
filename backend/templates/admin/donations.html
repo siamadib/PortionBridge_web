@@ -1,0 +1,31 @@
+{% extends "dashboard_base.html" %}
+{% load pb_tags %}
+{% block dash_title %}Donations{% endblock %}
+{% block dash_content %}
+<div class="mb-6"><h1 class="font-serif text-2xl font-bold text-text-primary">All donations</h1></div>
+<div class="flex gap-2 mb-4 flex-wrap">
+  <a href="?" class="px-3 py-1.5 rounded-full text-xs font-semibold border {% if not status %}bg-[#7c2d12] text-white border-transparent{% else %}border-border-card text-text-secondary{% endif %}">All</a>
+  {% for s in statuses %}<a href="?status={{ s }}" class="px-3 py-1.5 rounded-full text-xs font-semibold border {% if status == s %}bg-[#7c2d12] text-white border-transparent{% else %}border-border-card text-text-secondary{% endif %}">{{ s|cut:"_"|title }}</a>{% endfor %}
+</div>
+<div class="dash-card overflow-hidden">
+  <table class="dash-table">
+    <thead><tr><th>ID</th><th>Donation</th><th>Donor</th><th>Volunteer</th><th>Qty</th><th>Status</th><th>Created</th></tr></thead>
+    <tbody>
+      {% for d in page_obj %}
+      <tr>
+        <td class="text-text-muted">#{{ d.id }}</td>
+        <td><a href="/donations/{{ d.id }}/" class="font-medium text-text-primary hover:underline">{{ d.title|truncatechars:30 }}</a></td>
+        <td class="text-sm">{{ d.donor.name }}</td>
+        <td class="text-sm">{{ d.volunteer.name|default:"—" }}</td>
+        <td>{{ d.quantity }} {{ d.quantity_unit|default:"" }}</td>
+        <td><span class="status-badge status-{{ d.status }}">{{ d.status|cut:"_" }}</span></td>
+        <td class="text-text-muted text-xs">{{ d.created_at|date:"M d, Y" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7"><div class="pb-empty m-4"><p class="font-medium text-text-secondary">No donations</p></div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

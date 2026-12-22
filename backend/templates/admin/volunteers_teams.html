@@ -1,0 +1,46 @@
+{% extends "dashboard_base.html" %}
+{% load pb_tags %}
+{% block dash_title %}Volunteers & Teams{% endblock %}
+{% block dash_content %}
+<div class="mb-6"><h1 class="font-serif text-2xl font-bold text-text-primary">Volunteers & teams</h1></div>
+
+<h2 class="font-semibold text-text-primary mb-3">Zone teams</h2>
+<div class="dash-card overflow-hidden mb-8">
+  <table class="dash-table">
+    <thead><tr><th>Team</th><th>Leader</th><th>Members</th><th>Created</th></tr></thead>
+    <tbody>
+      {% for t in teams %}
+      <tr>
+        <td><a href="/teams/{{ t.id }}/" class="font-medium text-text-primary hover:underline">{{ t.name }}</a><div class="text-xs text-text-muted">{{ t.description|truncatechars:40 }}</div></td>
+        <td class="text-sm">{{ t.leader.name }}</td>
+        <td>{{ t.members }}</td>
+        <td class="text-text-muted text-xs">{{ t.created_at|date:"M d, Y" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4"><div class="pb-empty m-4"><p class="font-medium text-text-secondary">No teams yet</p></div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="font-semibold text-text-primary mb-3">Volunteers</h2>
+<div class="dash-card overflow-hidden">
+  <table class="dash-table">
+    <thead><tr><th>Volunteer</th><th>Pickups</th><th>Joined</th></tr></thead>
+    <tbody>
+      {% for v in volunteers %}
+      <tr>
+        <td>
+          <div class="flex items-center gap-3">
+            {% avatar user=v css_class="w-8 h-8 text-xs" %}
+            <div><div class="font-medium text-text-primary">{{ v.name }}</div><div class="text-xs text-text-muted">{{ v.email }}</div></div>
+          </div>
+        </td>
+        <td class="font-semibold">{{ v.pickups }}</td>
+        <td class="text-text-muted text-xs">{{ v.created_at|date:"M d, Y" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

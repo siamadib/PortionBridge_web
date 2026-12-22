@@ -1,0 +1,46 @@
+{% extends "dashboard_base.html" %}
+{% load pb_tags %}
+{% block dash_title %}My Relief Pledges{% endblock %}
+{% block dash_content %}
+<div class="mb-6">
+  <h1 class="font-serif text-2xl font-bold text-text-primary">My relief pledges</h1>
+  <p class="text-sm text-text-muted mt-1">Items you've pledged to disaster relief.</p>
+</div>
+
+<div class="dash-card overflow-hidden mb-8">
+  <table class="dash-table">
+    <thead><tr><th>Item</th><th>Request</th><th>Pledged</th><th>Collected</th><th>Delivered</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for p in pledges %}
+      <tr>
+        <td class="font-medium text-text-primary">{{ p.relief_request_item.item_name }}</td>
+        <td class="text-xs text-text-secondary">{{ p.relief_request_item.relief_request.title|truncatechars:30 }}</td>
+        <td>{{ p.quantity_pledged }} {{ p.relief_request_item.unit }}</td>
+        <td>{{ p.quantity_collected }}</td>
+        <td>{{ p.quantity_delivered }}</td>
+        <td><span class="status-badge status-{{ p.status }}">{{ p.status }}</span></td>
+        <td><a href="/relief/pledges/{{ p.id }}/report/" class="text-xs font-semibold" style="color:#ea580c">Report issue</a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7"><div class="pb-empty m-4"><p class="font-medium text-text-secondary">No pledges yet</p></div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="font-semibold text-text-primary mb-3">My reports</h2>
+<div class="dash-card divide-y divide-border-subtle">
+  {% for r in reports %}
+  <div class="p-4 flex items-center justify-between text-sm">
+    <div>
+      <span class="font-medium text-text-primary capitalize">{{ r.report_type|cut:"_" }}</span>
+      <span class="text-text-muted"> · {{ r.pledge.relief_request_item.item_name }}</span>
+      {% if r.notes %}<div class="text-xs text-text-muted mt-0.5">{{ r.notes|truncatechars:60 }}</div>{% endif %}
+    </div>
+    <span class="status-badge {% if r.status == 'approved' %}status-active{% elif r.status == 'rejected' %}status-rejected{% else %}status-pending{% endif %}">{{ r.status }}</span>
+  </div>
+  {% empty %}
+  <p class="p-4 text-sm text-text-muted">No reports submitted.</p>
+  {% endfor %}
+</div>
+{% endblock %}

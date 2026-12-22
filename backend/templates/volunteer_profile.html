@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load pb_tags %}
+{% block title %}{{ target.name }} — Volunteer{% endblock %}
+{% block content %}
+<div class="min-h-screen" style="background: linear-gradient(135deg, #ffedd5 0%, #fff1e6 47%, #ffedd5 100%)">
+  <div class="max-w-3xl mx-auto px-4 py-10">
+    <div class="glass-panel rounded-3xl p-6 sm:p-8">
+      <div class="flex items-center gap-4">
+        {% avatar user=target css_class="w-20 h-20 text-2xl" %}
+        <div>
+          <h1 class="font-serif text-2xl font-bold text-[#7c2d12]">{{ target.name }}</h1>
+          <div class="text-sm text-[#7c2d12]/60 capitalize">Volunteer{% if vp and vp.vehicle_type %} · {{ vp.vehicle_type }}{% endif %}</div>
+          {% if avg_rating %}<div class="text-sm mt-1" style="color:#b45309">★ {{ avg_rating }} ({{ ratings.count }} reviews)</div>{% endif %}
+        </div>
+      </div>
+      {% if vp and vp.bio %}<p class="mt-4 text-[#7c2d12]/70 text-sm">{{ vp.bio }}</p>{% endif %}
+      <div class="mt-4 grid grid-cols-3 gap-3 text-center">
+        <div class="rounded-xl bg-white/60 p-3"><div class="font-serif text-xl font-bold text-[#7c2d12]">{{ vp.total_pickups|default:0 }}</div><div class="text-xs text-[#7c2d12]/50">Pickups</div></div>
+        {% if team %}<div class="rounded-xl bg-white/60 p-3"><div class="font-serif text-xl font-bold text-[#7c2d12]">{{ team.team.name }}</div><div class="text-xs text-[#7c2d12]/50">Team</div></div>{% endif %}
+        <div class="rounded-xl bg-white/60 p-3"><div class="font-serif text-xl font-bold text-[#7c2d12]">{{ target.created_at|date:"Y" }}</div><div class="text-xs text-[#7c2d12]/50">Member since</div></div>
+      </div>
+    </div>
+    {% if ratings %}
+    <div class="glass-panel rounded-3xl p-6 mt-6">
+      <h2 class="font-semibold text-[#7c2d12] mb-3">Reviews</h2>
+      {% for r in ratings %}
+      <div class="py-2 border-b border-black/5 last:border-0 text-sm">
+        <span style="color:#b45309">{% for i in "12345" %}{% if forloop.counter <= r.stars %}★{% else %}<span class="text-gray-300">★</span>{% endif %}{% endfor %}</span>
+        <span class="text-[#7c2d12]/60">by {{ r.rated_by.name }}</span>
+        {% if r.comment %}<p class="text-[#7c2d12]/70 mt-1">{{ r.comment }}</p>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="mt-6"><a href="/" class="text-sm font-semibold" style="color:#ea580c">← Back home</a></div>
+  </div>
+</div>
+{% endblock %}

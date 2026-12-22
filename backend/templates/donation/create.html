@@ -1,0 +1,207 @@
+{% extends "dashboard_base.html" %}
+{% load pb_tags %}
+{% block dash_title %}New Donation{% endblock %}
+{% block dash_content %}
+<div class="mb-6">
+  <h1 class="font-serif text-2xl font-bold text-text-primary">Create a donation</h1>
+  <p class="text-sm text-text-muted mt-1">Share surplus food or clothes — a volunteer will handle pickup.</p>
+</div>
+
+<div class="max-w-3xl">
+  <div class="dash-card p-6">
+    <form method="post" enctype="multipart/form-data" class="space-y-5">
+      {% csrf_token %}
+      <input type="hidden" name="category" value="{{ category }}" />
+
+      <div class="flex gap-2 p-1 rounded-xl bg-bg-surface w-fit">
+        <a href="?category=food" class="px-4 py-1.5 rounded-lg text-sm font-semibold {% if category == 'food' %}bg-white shadow text-text-primary{% else %}text-text-muted{% endif %}">Food</a>
+        <a href="?category=clothes" class="px-4 py-1.5 rounded-lg text-sm font-semibold {% if category == 'clothes' %}bg-white shadow text-text-primary{% else %}text-text-muted{% endif %}">Clothes</a>
+      </div>
+
+      <div>
+        <label class="pb-label">Title</label>
+        <input name="title" class="pb-input" maxlength="200" placeholder="e.g. Extra cooked rice & vegetables" />
+      </div>
+
+      {% if category == 'food' %}
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="pb-label">Food type</label>
+          <select name="food_type" class="pb-input">
+            <option value="">Select…</option>
+            {% for v in food_types %}<option value="{{ v }}">{{ v|title }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="pb-label">Food name</label>
+          <input name="food_name" class="pb-input" maxlength="200" placeholder="e.g. Chicken biryani" />
+        </div>
+        <div>
+          <label class="pb-label">Quantity *</label>
+          <input name="quantity" type="number" min="1" class="pb-input" required />
+        </div>
+        <div>
+          <label class="pb-label">Unit</label>
+          <select name="quantity_unit" class="pb-input">
+            {% for v in quantity_units %}<option value="{{ v }}" {% if v == 'piece' %}selected{% endif %}>{{ v|title }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="pb-label">Servings (optional)</label>
+          <input name="number_of_servings" type="number" min="1" class="pb-input" />
+        </div>
+        <div>
+          <label class="pb-label">Storage</label>
+          <select name="storage_requirement" class="pb-input">
+            <option value="">Select…</option>
+            {% for v in storage_requirements %}<option value="{{ v }}">{{ v|title|cut:"_" }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="pb-label">Ingredients</label>
+        <input name="ingredients" class="pb-input" maxlength="500" placeholder="Comma separated" />
+      </div>
+      <div>
+        <label class="pb-label">Allergens</label>
+        <div class="flex flex-wrap gap-2">
+          {% for a in "milk,egg,nuts,soy,wheat,fish,shellfish"|make_list %}{% endfor %}
+          {% for a in allergens_list %}
+          <label class="px-3 py-1.5 rounded-full border border-border-card text-sm cursor-pointer has-checked:bg-[#fff1e6] has-checked:border-[#ea580c]">
+            <input type="checkbox" name="allergens" value="{{ a }}" class="sr-only" /> {{ a|title }}
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-3 gap-4">
+        <div>
+          <label class="pb-label">Vegetarian</label>
+          <select name="is_vegetarian" class="pb-input"><option value="">—</option><option value="vegetarian">Vegetarian</option><option value="non_vegetarian">Non-vegetarian</option></select>
+        </div>
+        <div>
+          <label class="pb-label">Halal</label>
+          <select name="is_halal" class="pb-input"><option value="">—</option><option value="yes">Yes</option><option value="no">No</option></select>
+        </div>
+        <div>
+          <label class="pb-label">Refrigeration</label>
+          <select name="refrigeration_required" class="pb-input"><option value="">—</option><option value="yes">Required</option><option value="no">Not required</option></select>
+        </div>
+      </div>
+      {% else %}
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="pb-label">Clothing category</label>
+          <select name="clothing_category" class="pb-input">
+            <option value="">Select…</option>
+            {% for v in clothing_categories %}<option value="{{ v }}">{{ v|title|cut:"-" }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="pb-label">Condition</label>
+          <select name="item_condition" class="pb-input">
+            <option value="">Select…</option>
+            {% for v in conditions %}<option value="{{ v }}">{{ v|title|cut:"_" }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="pb-label">Gender</label>
+          <select name="gender" class="pb-input">
+            <option value="">Select…</option>
+            {% for v in genders %}<option value="{{ v }}">{{ v|title }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="pb-label">Age group</label>
+          <select name="age_group" class="pb-input">
+            <option value="">Select…</option>
+            {% for v in age_groups %}<option value="{{ v }}">{{ v|title }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="pb-label">Size</label>
+          <select name="size" class="pb-input">
+            <option value="">Select…</option>
+            {% for v in sizes %}<option value="{{ v }}">{{ v|upper }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="pb-label">Season</label>
+          <select name="season" class="pb-input">
+            <option value="">Select…</option>
+            {% for v in seasons %}<option value="{{ v }}">{{ v|title }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="pb-label">Brand</label>
+          <input name="brand" class="pb-input" maxlength="100" />
+        </div>
+        <div>
+          <label class="pb-label">Color</label>
+          <input name="color" class="pb-input" maxlength="50" />
+        </div>
+        <div>
+          <label class="pb-label">Quantity *</label>
+          <input name="quantity" type="number" min="1" class="pb-input" required />
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="pb-label">Pickup date *</label>
+          <input name="pickup_date" type="date" class="pb-input" required />
+        </div>
+        <div>
+          <label class="pb-label">Pickup time *</label>
+          <input name="pickup_time" type="time" class="pb-input" required />
+        </div>
+        <div>
+          <label class="pb-label">Time slot</label>
+          <select name="pickup_time_slot" class="pb-input">
+            {% for v in time_slots %}<option value="{{ v }}" {% if forloop.first %}selected{% endif %}>{{ v|title }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="pb-label">Contact phone</label>
+          <input name="contact_phone" class="pb-input" maxlength="20" value="{{ request.user.phone|default:'' }}" />
+        </div>
+      </div>
+
+      <div>
+        <label class="pb-label">Pickup location *</label>
+        <input name="pickup_location" class="pb-input" maxlength="255" required placeholder="Street, area, city" />
+      </div>
+      <div>
+        <label class="pb-label">Or choose a saved address</label>
+        <select name="saved_address" class="pb-input">
+          <option value="">— None —</option>
+          {% for a in saved_addresses %}
+          <option value="{{ a.id }}">{{ a.label|title }} — {{ a.full_address|truncatechars:50 }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="pb-label">Address details (optional)</label>
+        <textarea name="pickup_address_details" class="pb-input" rows="2" placeholder="Floor, landmark, instructions"></textarea>
+      </div>
+      <div>
+        <label class="pb-label">Photo (optional)</label>
+        <input name="photo" type="file" accept="image/*" class="pb-input" />
+      </div>
+      <div>
+        <label class="pb-label">Additional notes</label>
+        <textarea name="additional_notes" class="pb-input" rows="2"></textarea>
+      </div>
+      <div>
+        <label class="pb-label">Description</label>
+        <textarea name="description" class="pb-input" rows="2" maxlength="500"></textarea>
+      </div>
+
+      <div class="flex gap-3 pt-2">
+        <button type="submit" class="pb-btn">Publish donation</button>
+        <a href="/donor/my-donations/" class="pb-btn pb-btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

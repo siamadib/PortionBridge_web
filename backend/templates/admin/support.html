@@ -1,0 +1,24 @@
+{% extends "dashboard_base.html" %}
+{% load pb_tags %}
+{% block dash_title %}Support Inbox{% endblock %}
+{% block dash_content %}
+<div class="mb-6"><h1 class="font-serif text-2xl font-bold text-text-primary">Support inbox</h1></div>
+<div class="flex gap-2 mb-4 flex-wrap">
+  <a href="?" class="px-3 py-1.5 rounded-full text-xs font-semibold border {% if not status %}bg-[#7c2d12] text-white border-transparent{% else %}border-border-card text-text-secondary{% endif %}">All</a>
+  {% for s in statuses %}<a href="?status={{ s }}" class="px-3 py-1.5 rounded-full text-xs font-semibold border {% if status == s %}bg-[#7c2d12] text-white border-transparent{% else %}border-border-card text-text-secondary{% endif %}">{{ s|cut:"_"|title }}</a>{% endfor %}
+</div>
+<div class="dash-card divide-y divide-border-subtle">
+  {% for t in tickets %}
+  <a href="/admin/support/{{ t.id }}/" class="flex items-center gap-4 p-4 hover:bg-bg-surface">
+    <div class="flex-1 min-w-0">
+      <div class="font-semibold text-text-primary text-sm">{{ t.subject }}</div>
+      <div class="text-xs text-text-muted">{{ t.user.name }} · {{ t.category }} · {{ t.priority }}{% if t.admin_unread %} · <span class="text-amber-600 font-semibold">unread</span>{% endif %}</div>
+    </div>
+    <span class="status-badge status-{{ t.status }}">{{ t.status|cut:"_" }}</span>
+    <span class="text-xs text-text-muted shrink-0">{{ t.last_message_at|timesince }} ago</span>
+  </a>
+  {% empty %}
+  <div class="pb-empty m-4"><p class="font-medium text-text-secondary">No tickets</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load pb_tags %}
+{% block title %}{{ team.name }} — PortionBridge{% endblock %}
+{% block content %}
+<div class="min-h-screen" style="background: linear-gradient(135deg, #ffedd5 0%, #fff1e6 47%, #ffedd5 100%)">
+  <div class="max-w-4xl mx-auto px-4 py-10">
+    <a href="/" class="text-xs font-semibold" style="color:#ea580c">← Back to home</a>
+    <div class="glass-panel rounded-3xl p-6 sm:p-8 mt-4">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h1 class="font-serif text-3xl font-bold text-[#7c2d12]">{{ team.name }}</h1>
+          <p class="text-[#7c2d12]/60 mt-2">{{ team.description|default:"Volunteer coverage team" }}</p>
+          <div class="text-sm text-[#7c2d12]/50 mt-2">Leader: <strong>{{ team.leader.name }}</strong>{% if team.base_address %} · {{ team.base_address }}{% endif %}</div>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">{{ members.count }} members</span>
+      </div>
+
+      {% if request.user.is_authenticated and not is_member %}
+      <form method="post" action="/teams/{{ team.id }}/action/" class="mt-6 flex gap-2">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="join" />
+        <input name="message" class="pb-input flex-1" maxlength="255" placeholder="Message to the leader (optional)" />
+        <button class="pb-btn">Request to join</button>
+      </form>
+      {% elif is_member %}
+      <div class="mt-6"><span class="status-badge status-active">You're a member</span></div>
+      {% endif %}
+    </div>
+
+    {% if is_leader and pending_joins %}
+    <div class="glass-panel rounded-3xl p-6 mt-6">
+      <h2 class="font-semibold text-[#7c2d12] mb-3">Pending join requests</h2>
+      {% for jr in pending_joins %}
+      <div class="flex items-center justify-between py-2 border-b border-black/5 last:border-0">
+        <div class="text-sm"><strong>{{ jr.user.name }}</strong> <span class="text-[#7c2d12]/50">· {{ jr.user.email }}</span></div>
+        <form method="post" action="/teams/{{ team.id }}/action/" class="flex gap-2">
+          {% csrf_token %}
+          <input type="hidden" name="user_id" value="{{ jr.user.id }}" />
+          <button name="action" value="accept" class="pb-btn pb-btn-sm">Accept</button>
+          <button name="action" value="reject" class="pb-btn pb-btn-secondary pb-btn-sm">Decline</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="grid md:grid-cols-2 gap-6 mt-6">
+      <div class="glass-panel rounded-3xl p-6">
+        <h2 class="font-semibold text-[#7c2d12] mb-3">Members</h2>
+        <div class="space-y-2">
+          {% for m in members %}
+          <div class="flex items-center gap-3">
+            {% avatar user=m.user css_class="w-9 h-9 text-xs" %}
+            <div>
+              <div class="text-sm font-medium text-[#7c2d12]">{{ m.user.name }}</div>
+              <div class="text-xs text-[#7c2d12]/50 capitalize">{{ m.role }}{% if m.user.id == team.leader_id %} · Leader{% endif %}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="glass-panel rounded-3xl p-6">
+        <h2 class="font-semibold text-[#7c2d12] mb-3">Recent donations</h2>
+        <div class="space-y-2">
+          {% for d in recent %}
+          <a href="/donations/{{ d.id }}/" class="flex justify-between text-sm py-1.5 border-b border-black/5 last:border-0">
+            <span class="text-[#7c2d12] font-medium truncate">{{ d.title|truncatechars:30 }}</span>
+            <span class="status-badge status-{{ d.status }}">{{ d.status|cut:"_" }}</span>
+          </a>
+          {% empty %}
+          <p class="text-sm text-[#7c2d12]/50">No donations assigned to this zone yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

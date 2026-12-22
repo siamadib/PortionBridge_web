@@ -1,0 +1,49 @@
+{% extends "dashboard_base.html" %}
+{% load pb_tags %}
+{% block dash_title %}My Mission{% endblock %}
+{% block dash_content %}
+<div class="mb-6">
+  <h1 class="font-serif text-2xl font-bold text-text-primary">My mission</h1>
+  <p class="text-sm text-text-muted mt-1">Your current assignments and zone.</p>
+</div>
+
+{% if membership %}
+<div class="dash-card p-5 mb-6">
+  <div class="flex items-center gap-4">
+    <span class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background:#fff1e6;color:#ea580c">{% icon "users" "w-6 h-6" %}</span>
+    <div>
+      <div class="font-semibold text-text-primary">{{ membership.team.name }}</div>
+      <div class="text-xs text-text-muted capitalize">{{ membership.role }} · <a href="/teams/{{ membership.team.id }}/" class="font-semibold" style="color:#ea580c">View team</a></div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="dash-card p-5 mb-6 flex items-center justify-between gap-4">
+  <div>
+    <div class="font-semibold text-text-primary">You're not in a team yet</div>
+    <p class="text-sm text-text-muted">Join or create a zone team to get group assignments.</p>
+  </div>
+  <a href="/volunteer/team/" class="pb-btn pb-btn-sm">My team</a>
+</div>
+{% endif %}
+
+<h2 class="font-semibold text-text-primary mb-3">Active pickups</h2>
+<div class="space-y-3">
+  {% for d in active %}
+  <a href="/donations/{{ d.id }}/" class="dash-card p-4 flex items-center gap-4 hover:shadow-md transition-shadow">
+    <span class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background:#fff1e6;color:#ea580c">{% icon d.category|yesno:"food,shirt" "w-5 h-5" %}</span>
+    <div class="flex-1 min-w-0">
+      <div class="font-semibold text-text-primary truncate">{{ d.title }}</div>
+      <div class="text-xs text-text-muted">{{ d.pickup_location|truncatechars:50 }} · {{ d.pickup_date }}</div>
+    </div>
+    <span class="status-badge status-{{ d.status }}">{{ d.status|cut:"_" }}</span>
+  </a>
+  {% empty %}
+  <div class="pb-empty">
+    {% icon "navigation" "w-8 h-8 mx-auto mb-2 text-text-disabled" %}
+    <p class="font-medium text-text-secondary">Nothing active</p>
+    <a href="/volunteer/opportunities/" class="pb-btn mt-4">Browse opportunities</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

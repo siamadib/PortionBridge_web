@@ -1,0 +1,42 @@
+{% extends "dashboard_base.html" %}
+{% load pb_tags %}
+{% block dash_title %}Disaster Operations{% endblock %}
+{% block dash_content %}
+<div class="mb-6"><h1 class="font-serif text-2xl font-bold text-text-primary">Disaster operations</h1></div>
+
+<h2 class="font-semibold text-text-primary mb-3">Recent incidents</h2>
+<div class="dash-card overflow-hidden mb-6">
+  <table class="dash-table">
+    <thead><tr><th>Incident</th><th>Severity</th><th>District</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for i in incidents %}
+      <tr><td class="font-medium text-sm">{{ i.title|truncatechars:45 }}</td><td><span class="status-badge {% if i.severity == 'critical' %}status-rejected{% elif i.severity == 'high' %}status-pending{% else %}status-default{% endif %}">{{ i.severity }}</span></td><td class="text-sm">{{ i.district }}</td><td><span class="status-badge status-{{ i.status }}">{{ i.status }}</span></td></tr>
+      {% empty %}<tr><td colspan="4" class="text-text-muted text-sm py-4">No incidents</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="font-semibold text-text-primary mb-3">Relief requests</h2>
+<div class="dash-card overflow-hidden mb-6">
+  <table class="dash-table">
+    <thead><tr><th>Request</th><th>Incident</th><th>Location</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for r in requests %}
+      <tr><td class="font-medium text-sm">{{ r.title|truncatechars:40 }}</td><td class="text-sm">{{ r.incident.title|truncatechars:30 }}</td><td class="text-sm">{{ r.location_name|truncatechars:30 }}</td><td><span class="status-badge status-{{ r.status }}">{{ r.status|cut:"_" }}</span></td></tr>
+      {% empty %}<tr><td colspan="4" class="text-text-muted text-sm py-4">No requests</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="font-semibold text-text-primary mb-3">Recent pledges</h2>
+<div class="dash-card overflow-hidden">
+  <table class="dash-table">
+    <thead><tr><th>Item</th><th>Donor</th><th>Qty</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for p in pledges %}
+      <tr><td class="text-sm">{{ p.relief_request_item.item_name }}</td><td class="text-sm">{{ p.donor.name }}</td><td>{{ p.quantity_pledged }} {{ p.relief_request_item.unit }}</td><td><span class="status-badge status-{{ p.status }}">{{ p.status }}</span></td></tr>
+      {% empty %}<tr><td colspan="4" class="text-text-muted text-sm py-4">No pledges</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

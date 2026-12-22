@@ -1,0 +1,31 @@
+{% extends "dashboard_base.html" %}
+{% load pb_tags %}
+{% block dash_title %}Notifications{% endblock %}
+{% block dash_content %}
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <h1 class="font-serif text-2xl font-bold text-text-primary">Notifications</h1>
+    <p class="text-sm text-text-muted mt-1">Your latest updates.</p>
+  </div>
+  <form method="post">{% csrf_token %}<button class="pb-btn pb-btn-secondary pb-btn-sm">Mark all read</button></form>
+</div>
+
+<div class="dash-card divide-y divide-border-subtle">
+  {% for n in page_obj %}
+  <a href="/notifications/{{ n.id }}/read/" class="flex items-start gap-3 p-4 hover:bg-bg-surface transition-colors {% if not n.is_read %}bg-[#fffaf3]{% endif %}">
+    <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5" style="background:#fff1e6;color:#ea580c">{% icon "bell" "w-4 h-4" %}</span>
+    <div class="flex-1 min-w-0">
+      <div class="flex items-center gap-2">
+        <span class="text-sm font-semibold text-text-primary">{{ n.title }}</span>
+        {% if not n.is_read %}<span class="w-2 h-2 rounded-full bg-[#ea580c]"></span>{% endif %}
+        <span class="text-[10px] text-text-muted ml-auto shrink-0">{{ n.created_at|timesince }} ago</span>
+      </div>
+      <p class="text-sm text-text-secondary mt-0.5">{{ n.message }}</p>
+    </div>
+  </a>
+  {% empty %}
+  <div class="pb-empty m-4"><p class="font-medium text-text-secondary">No notifications yet</p></div>
+  {% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

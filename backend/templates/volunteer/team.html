@@ -1,0 +1,76 @@
+{% extends "dashboard_base.html" %}
+{% load pb_tags %}
+{% block dash_title %}My Team{% endblock %}
+{% block dash_content %}
+<div class="mb-6">
+  <h1 class="font-serif text-2xl font-bold text-text-primary">My team</h1>
+  <p class="text-sm text-text-muted mt-1">Your zone team and memberships.</p>
+</div>
+
+{% if team %}
+<div class="dash-card p-6 mb-6">
+  <div class="flex items-start justify-between gap-4">
+    <div class="flex items-center gap-4">
+      <span class="w-14 h-14 rounded-2xl flex items-center justify-center" style="background:#fff1e6;color:#ea580c">{% icon "users" "w-7 h-7" %}</span>
+      <div>
+        <h2 class="font-serif text-xl font-bold text-text-primary">{{ team.name }}</h2>
+        <p class="text-sm text-text-muted">{{ team.description|default:"Volunteer coverage team" }}</p>
+        <div class="text-xs text-text-muted mt-1">Leader: {{ team.leader.name }}{% if team.base_address %} · {{ team.base_address }}{% endif %}</div>
+      </div>
+    </div>
+    <a href="/teams/{{ team.id }}/" class="pb-btn pb-btn-sm">View zone</a>
+  </div>
+  {% if membership.role != 'leader' %}
+  <form method="post" action="/volunteer/team/leave/" class="mt-4" onsubmit="return confirm('Leave this team?')">
+    {% csrf_token %}
+    <button class="pb-btn pb-btn-danger pb-btn-sm">Leave team</button>
+  </form>
+  {% endif %}
+</div>
+
+<h2 class="font-semibold text-text-primary mb-3">Pending invitations</h2>
+<div class="space-y-3 mb-6">
+  {% for inv in pending_invitations %}
+  <div class="dash-card p-4 flex items-center justify-between">
+    <div>
+      <div class="font-semibold text-text-primary">{{ inv.team.name }}</div>
+      <div class="text-xs text-text-muted">Invited by {{ inv.invited_by.name }} · expires {{ inv.expires_at|date:"M d" }}</div>
+    </div>
+    <div class="flex gap-2">
+      <form method="post" action="/teams/{{ inv.team.id }}/action/">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="accept_invite" />
+        <button class="pb-btn pb-btn-sm">Accept</button>
+      </form>
+      <form method="post" action="/teams/{{ inv.team.id }}/action/">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="decline_invite" />
+        <button class="pb-btn pb-btn-secondary pb-btn-sm">Decline</button>
+      </form>
+    </div>
+  </div>
+  {% empty %}
+  <p class="text-sm text-text-muted">No pending invitations.</p>
+  {% endfor %}
+</div>
+{% else %}
+<div class="dash-card p-6 mb-6 text-center">
+  <span class="inline-flex w-14 h-14 rounded-2xl items-center justify-center mb-3" style="background:#fff1e6;color:#ea580c">{% icon "users" "w-7 h-7" %}</span>
+  <h2 class="font-serif text-lg font-bold text-text-primary">You're not in a team</h2>
+  <p class="text-sm text-text-muted mt-1 mb-4">Create your own zone team or wait for an invitation.</p>
+  <a href="/volunteer/team/create/" class="pb-btn">Create a team</a>
+</div>
+{% endif %}
+
+<h2 class="font-semibold text-text-primary mb-3">My join requests</h2>
+<div class="space-y-2">
+  {% for jr in join_requests %}
+  <div class="dash-card p-3 flex items-center justify-between text-sm">
+    <span class="text-text-primary font-medium">{{ jr.team.name }}</span>
+    <span class="status-badge status-{{ jr.status }}">{{ jr.status }}</span>
+  </div>
+  {% empty %}
+  <p class="text-sm text-text-muted">No join requests.</p>
+  {% endfor %}
+</div>
+{% endblock %}

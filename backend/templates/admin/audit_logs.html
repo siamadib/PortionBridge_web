@@ -1,0 +1,25 @@
+{% extends "dashboard_base.html" %}
+{% load pb_tags %}
+{% block dash_title %}Audit Logs{% endblock %}
+{% block dash_content %}
+<div class="mb-6"><h1 class="font-serif text-2xl font-bold text-text-primary">Audit logs</h1></div>
+<form method="get" class="mb-4"><input name="action" value="{{ action }}" class="pb-input !w-64" placeholder="Filter by action…" /><button class="pb-btn pb-btn-sm ml-2">Filter</button></form>
+<div class="dash-card overflow-hidden">
+  <table class="dash-table">
+    <thead><tr><th>User</th><th>Action</th><th>IP</th><th>Time</th></tr></thead>
+    <tbody>
+      {% for a in page_obj %}
+      <tr>
+        <td class="text-sm">{{ a.user.name|default:"System" }}</td>
+        <td><code class="text-xs bg-bg-surface px-2 py-0.5 rounded">{{ a.action }}</code></td>
+        <td class="text-text-muted text-xs">{{ a.ip_address|default:"—" }}</td>
+        <td class="text-text-muted text-xs">{{ a.created_at|date:"M d, Y g:i A" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4"><div class="pb-empty m-4"><p class="font-medium text-text-secondary">No logs</p></div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

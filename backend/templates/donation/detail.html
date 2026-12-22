@@ -1,0 +1,151 @@
+{% extends "dashboard_base.html" %}
+{% load pb_tags %}
+{% block dash_title %}Donation #{{ d.id }}{% endblock %}
+{% block dash_content %}
+<div class="mb-4">
+  <a href="{% if is_donor %}/donor/my-donations/{% else %}/volunteer/active-missions/{% endif %}" class="text-xs font-semibold" style="color:#ea580c">← Back</a>
+</div>
+
+<div class="grid lg:grid-cols-[1fr_340px] gap-6">
+  <div class="space-y-6">
+    <div class="dash-card p-6">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div class="flex items-center gap-3">
+          <span class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background:#fff1e6;color:#ea580c">{% icon d.category|yesno:"food,shirt" "w-6 h-6" %}</span>
+          <div>
+            <h1 class="font-serif text-xl font-bold text-text-primary">{{ d.title }}</h1>
+            <div class="text-xs text-text-muted capitalize">{{ d.category }} donation · #{{ d.id }}</div>
+          </div>
+        </div>
+        <span class="status-badge status-{{ d.status }} text-sm px-3 py-1">{{ d.status|cut:"_"|title }}</span>
+      </div>
+
+      {% if d.photo %}<img src="{{ d.photo|file_url }}" alt="" class="rounded-xl mb-4 max-h-64 object-cover w-full" />{% endif %}
+
+      <div class="grid sm:grid-cols-2 gap-4 text-sm">
+        <div><div class="text-xs text-text-muted uppercase font-semibold mb-0.5">Quantity</div><div class="font-medium text-text-primary">{{ d.quantity }} {{ d.quantity_unit|default:"" }}</div></div>
+        <div><div class="text-xs text-text-muted uppercase font-semibold mb-0.5">Pickup</div><div class="font-medium text-text-primary">{{ d.pickup_date }} · {{ d.pickup_time|time:"g:i A"|default:d.pickup_time }}</div></div>
+        <div><div class="text-xs text-text-muted uppercase font-semibold mb-0.5">Location</div><div class="font-medium text-text-primary">{{ d.pickup_location }}</div></div>
+        <div><div class="text-xs text-text-muted uppercase font-semibold mb-0.5">Contact</div><div class="font-medium text-text-primary">{{ d.contact_phone }}</div></div>
+      </div>
+
+      {% if d.food_type or d.clothing_category %}
+      <div class="mt-4 pt-4 border-t border-border-subtle text-sm space-y-1">
+        {% if d.food_type %}<div><span class="text-text-muted">Type:</span> {{ d.food_type|title }} · {{ d.food_name|default:"" }}</div>{% endif %}
+        {% if d.storage_requirement %}<div><span class="text-text-muted">Storage:</span> {{ d.storage_requirement|title|cut:"_" }}</div>{% endif %}
+        {% if d.is_vegetarian %}<div><span class="text-text-muted">Diet:</span> {{ d.is_vegetarian|title|cut:"_" }}{% if d.is_halal %} · Halal: {{ d.is_halal|yesno:"Yes,No" }}{% endif %}</div>{% endif %}
+        {% if d.allergens %}<div><span class="text-text-muted">Allergens:</span> {{ d.allergens }}</div>{% endif %}
+        {% if d.clothing_category %}<div><span class="text-text-muted">Category:</span> {{ d.clothing_category|title|cut:"-" }} · {{ d.item_condition|default:""|title|cut:"_" }} · Size {{ d.size|default:"—"|upper }}</div>{% endif %}
+      </div>
+      {% endif %}
+
+      {% if d.description or d.additional_notes %}
+      <div class="mt-4 pt-4 border-t border-border-subtle text-sm text-text-secondary space-y-1">
+        {% if d.description %}<p>{{ d.description }}</p>{% endif %}
+        {% if d.additional_notes %}<p class="italic">{{ d.additional_notes }}</p>{% endif %}
+      </div>
+      {% endif %}
+
+      {% if d.pickup_address_details %}
+      <div class="mt-3 text-xs text-text-muted">📍 {{ d.pickup_address_details }}</div>
+      {% endif %}
+    </div>
+
+    {# Actions #}
+    <div class="dash-card p-5">
+      <h2 class="font-semibold text-text-primary mb-3">Actions</h2>
+      <div class="flex flex-wrap gap-2">
+        {% if can.accept %}
+        <form method="post" action="/donations/{{ d.id }}/action/">{% csrf_token %}<input type="hidden" name="action" value="accept" /><button class="pb-btn">Accept pickup</button></form>
+        {% endif %}
+        {% if can.schedule %}<form method="post" action="/donations/{{ d.id }}/action/">{% csrf_token %}<input type="hidden" name="action" value="schedule" /><button class="pb-btn pb-btn-secondary">Mark scheduled</button></form>{% endif %}
+        {% if can.on_the_way %}<form method="post" action="/donations/{{ d.id }}/action/">{% csrf_token %}<input type="hidden" name="action" value="on_the_way" /><button class="pb-btn pb-btn-secondary">I'm on the way</button></form>{% endif %}
+        {% if can.picked_up %}<form method="post" action="/donations/{{ d.id }}/action/">{% csrf_token %}<input type="hidden" name="action" value="picked_up" /><button class="pb-btn">Confirm pickup</button></form>{% endif %}
+        {% if can.completed %}<form method="post" action="/donations/{{ d.id }}/action/">{% csrf_token %}<input type="hidden" name="action" value="complete" /><button class="pb-btn">Mark completed</button></form>{% endif %}
+        {% if can.cancel %}<form method="post" action="/donations/{{ d.id }}/action/" onsubmit="return confirm('Cancel this donation?')">{% csrf_token %}<input type="hidden" name="action" value="cancel" /><button class="pb-btn pb-btn-danger">Cancel donation</button></form>{% endif %}
+      </div>
+      {% if is_donor and not can.cancel and d.status != 'pending' %}
+      <p class="text-xs text-text-muted mt-3">Only pending donations without an assigned volunteer can be cancelled by the donor.</p>
+      {% endif %}
+    </div>
+
+    {# Rating #}
+    {% if d.status == 'completed' and counterpart %}
+    <div class="dash-card p-5">
+      <h2 class="font-semibold text-text-primary mb-3">Rate {{ counterpart.name }}</h2>
+      {% if my_rating %}
+      <p class="text-sm text-text-secondary">You rated {{ my_rating.stars }}/5{% if my_rating.comment %} — “{{ my_rating.comment }}”{% endif %}</p>
+      {% else %}
+      <form method="post" action="/donations/{{ d.id }}/rate/" class="space-y-3">
+        {% csrf_token %}
+        <div class="flex gap-1">
+          {% for i in "12345" %}<label class="cursor-pointer"><input type="radio" name="stars" value="{{ i }}" class="sr-only peer" required /><span class="text-2xl text-gray-300 peer-checked:text-amber-400" style="margin-right:-2px">★</span></label>{% endfor %}
+        </div>
+        <textarea name="comment" class="pb-input" rows="2" maxlength="500" placeholder="Optional comment"></textarea>
+        <button class="pb-btn">Submit rating</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {# Report #}
+    <div class="dash-card p-5">
+      <details>
+        <summary class="font-semibold text-text-primary cursor-pointer">Report a problem</summary>
+        <form method="post" action="/report/" class="mt-3 space-y-3">
+          {% csrf_token %}
+          <input type="hidden" name="donation_id" value="{{ d.id }}" />
+          <input type="hidden" name="reported_user_id" value="{{ counterpart.id|default:'' }}" />
+          <input type="hidden" name="next" value="/donations/{{ d.id }}/" />
+          <input name="reason" class="pb-input" maxlength="500" placeholder="Reason" required />
+          <textarea name="details" class="pb-input" rows="2" placeholder="Details (optional)"></textarea>
+          <button class="pb-btn pb-btn-danger">Submit report</button>
+        </form>
+      </details>
+    </div>
+  </div>
+
+  <div class="space-y-6">
+    <div class="dash-card p-5">
+      <h2 class="font-semibold text-text-primary mb-3">People</h2>
+      <div class="space-y-3 text-sm">
+        <div class="flex items-center gap-3">
+          {% avatar user=d.donor css_class="w-9 h-9 text-xs" %}
+          <div><div class="font-medium text-text-primary">{{ d.donor.name }}</div><div class="text-xs text-text-muted">Donor</div></div>
+        </div>
+        {% if d.volunteer %}
+        <div class="flex items-center gap-3">
+          {% avatar user=d.volunteer css_class="w-9 h-9 text-xs" %}
+          <div><div class="font-medium text-text-primary">{{ d.volunteer.name }}</div><div class="text-xs text-text-muted">Volunteer</div></div>
+        </div>
+        {% elif d.assigned_member %}
+        <div class="flex items-center gap-3">
+          {% avatar user=d.assigned_member css_class="w-9 h-9 text-xs" %}
+          <div><div class="font-medium text-text-primary">{{ d.assigned_member.name }}</div><div class="text-xs text-text-muted">Assigned member</div></div>
+        </div>
+        {% else %}
+        <p class="text-text-muted text-xs">Waiting for a volunteer…</p>
+        {% endif %}
+        {% if d.team %}<div class="text-xs text-text-muted pt-1">Team: <a href="/teams/{{ d.team.id }}/" class="font-semibold" style="color:#ea580c">{{ d.team.name }}</a></div>{% endif %}
+      </div>
+      {% if counterpart %}
+      <a href="/messages/{{ d.id }}/" class="pb-btn pb-btn-secondary w-full mt-4">Message {{ counterpart.name|truncatewords:1 }}</a>
+      {% endif %}
+    </div>
+
+    <div class="dash-card p-5">
+      <h2 class="font-semibold text-text-primary mb-3">Status history</h2>
+      <div class="space-y-2">
+        {% for h in history %}
+        <div class="text-xs flex justify-between gap-2">
+          <span class="text-text-secondary">{{ h.old_status|default:"—"|cut:"_" }} → <strong>{{ h.new_status|cut:"_" }}</strong></span>
+          <span class="text-text-muted">{{ h.changed_at|date:"M d, g:i A" }}</span>
+        </div>
+        {% empty %}
+        <p class="text-xs text-text-muted">No history yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

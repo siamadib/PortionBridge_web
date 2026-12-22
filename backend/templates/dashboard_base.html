@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load static pb_tags %}
+{% block title %}{% block dash_title %}Dashboard{% endblock %} — PortionBridge{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-bg-main">
+  {# ===== Sidebar ===== #}
+  <aside class="fixed inset-y-0 left-0 z-40 w-64 hidden md:flex flex-col pb-sidebar-dark border-r border-white/10">
+    <div class="h-16 flex items-center gap-2.5 px-5 border-b border-white/10">
+      <a href="{% if request.user.role == 'donor' %}/donor/dashboard/{% elif request.user.role == 'volunteer' %}/volunteer/dashboard/{% else %}/admin/dashboard/{% endif %}" class="flex items-center gap-2 font-serif font-semibold text-white">
+        {% logo "w-7 h-7" %} PortionBridge
+      </a>
+      <span class="ml-auto text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full" style="background:rgba(249,115,22,0.25);color:#fdba74">{{ request.user.role }}</span>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto px-3 py-4 text-sm">
+      {% if request.user.role == 'donor' %}
+        <div class="dash-section-label">Give</div>
+        <a href="/donor/dashboard/" class="dash-link {% if request.resolver_match.url_name == 'donor_dashboard' %}active{% endif %}">{% icon "dashboard" "w-4 h-4" %} Dashboard</a>
+        <a href="/donation/create/?category=food" class="dash-link {% if request.resolver_match.url_name == 'donation_create' and request.GET.category == 'food' %}active{% endif %}">{% icon "food" "w-4 h-4" %} Donate Food</a>
+        <a href="/donation/create/?category=clothes" class="dash-link {% if request.resolver_match.url_name == 'donation_create' and request.GET.category == 'clothes' %}active{% endif %}">{% icon "shirt" "w-4 h-4" %} Donate Clothes</a>
+        <a href="/donor/my-donations/" class="dash-link {% if 'my-donations' in request.path %}active{% endif %}">{% icon "package" "w-4 h-4" %} My Donations</a>
+        <div class="dash-section-label">Community</div>
+        <a href="/donor/discover-volunteers/" class="dash-link {% if 'discover-volunteers' in request.path %}active{% endif %}">{% icon "compass" "w-4 h-4" %} Discover Volunteers</a>
+        <a href="/donor/leaderboard/" class="dash-link {% if 'leaderboard' in request.path %}active{% endif %}">{% icon "trophy" "w-4 h-4" %} Leaderboard</a>
+        <a href="/donor/analytics/" class="dash-link {% if 'analytics' in request.path %}active{% endif %}">{% icon "chart" "w-4 h-4" %} Analytics</a>
+        <div class="dash-section-label">Relief</div>
+        <a href="/relief/" class="dash-link {% if request.path == '/relief/' %}active{% endif %}">{% icon "lifebuoy" "w-4 h-4" %} Disaster Relief</a>
+        <a href="/donor/relief-pledges/" class="dash-link {% if 'relief-pledges' in request.path %}active{% endif %}">{% icon "handheart" "w-4 h-4" %} My Relief Pledges</a>
+      {% elif request.user.role == 'volunteer' %}
+        <div class="dash-section-label">Missions</div>
+        <a href="/volunteer/dashboard/" class="dash-link {% if request.resolver_match.url_name == 'volunteer_dashboard' %}active{% endif %}">{% icon "dashboard" "w-4 h-4" %} Dashboard</a>
+        <a href="/volunteer/opportunities/" class="dash-link {% if 'opportunities' in request.path %}active{% endif %}">{% icon "compass" "w-4 h-4" %} Find Opportunities</a>
+        <a href="/volunteer/mission/" class="dash-link {% if request.path == '/volunteer/mission/' %}active{% endif %}">{% icon "navigation" "w-4 h-4" %} My Mission</a>
+        <a href="/volunteer/active-missions/" class="dash-link {% if 'active-missions' in request.path %}active{% endif %}">{% icon "list" "w-4 h-4" %} Active Missions</a>
+        <a href="/volunteer/history/" class="dash-link {% if 'history' in request.path %}active{% endif %}">{% icon "history" "w-4 h-4" %} Mission History</a>
+        <div class="dash-section-label">Team</div>
+        <a href="/volunteer/team/" class="dash-link {% if 'team' in request.path %}active{% endif %}">{% icon "users" "w-4 h-4" %} My Team</a>
+        <a href="/volunteer/leaderboard/" class="dash-link {% if 'leaderboard' in request.path %}active{% endif %}">{% icon "trophy" "w-4 h-4" %} Leaderboard</a>
+        <div class="dash-section-label">Relief</div>
+        <a href="/relief/" class="dash-link {% if request.path == '/relief/' %}active{% endif %}">{% icon "lifebuoy" "w-4 h-4" %} Disaster Relief</a>
+        <a href="/volunteer/relief-tasks/" class="dash-link {% if 'relief-tasks' in request.path %}active{% endif %}">{% icon "clipboard" "w-4 h-4" %} Relief Tasks</a>
+      {% else %}
+        <div class="dash-section-label">Overview</div>
+        <a href="/admin/dashboard/" class="dash-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">{% icon "dashboard" "w-4 h-4" %} Dashboard</a>
+        <div class="dash-section-label">People</div>
+        <a href="/admin/users/" class="dash-link {% if request.path == '/admin/users/' %}active{% endif %}">{% icon "users" "w-4 h-4" %} Users</a>
+        <a href="/admin/donations/" class="dash-link {% if '/admin/donations' in request.path %}active{% endif %}">{% icon "package" "w-4 h-4" %} Donations</a>
+        <a href="/admin/volunteers-teams/" class="dash-link {% if 'volunteers-teams' in request.path %}active{% endif %}">{% icon "handheart" "w-4 h-4" %} Volunteers & Teams</a>
+        <div class="dash-section-label">Operations</div>
+        <a href="/admin/live-operations/" class="dash-link {% if 'live-operations' in request.path %}active{% endif %}">{% icon "activity" "w-4 h-4" %} Live Operations</a>
+        <a href="/admin/attention-center/" class="dash-link {% if 'attention' in request.path %}active{% endif %}">{% icon "alert" "w-4 h-4" %} Attention Center</a>
+        <a href="/admin/reports/" class="dash-link {% if request.path == '/admin/reports/' %}active{% endif %}">{% icon "file" "w-4 h-4" %} Reports</a>
+        <a href="/admin/support/" class="dash-link {% if '/admin/support' in request.path %}active{% endif %}">{% icon "headset" "w-4 h-4" %} Support Inbox</a>
+        <div class="dash-section-label">Insights</div>
+        <a href="/admin/analytics/" class="dash-link {% if request.path == '/admin/analytics/' %}active{% endif %}">{% icon "chart" "w-4 h-4" %} Analytics</a>
+        <a href="/admin/audit-logs/" class="dash-link {% if 'audit' in request.path %}active{% endif %}">{% icon "scroll" "w-4 h-4" %} Audit Logs</a>
+        <div class="dash-section-label">Relief & Alerts</div>
+        <a href="/admin/relief/" class="dash-link {% if request.path == '/admin/relief/' %}active{% endif %}">{% icon "lifebuoy" "w-4 h-4" %} Relief Review</a>
+        <a href="/admin/operations/" class="dash-link {% if request.path == '/admin/operations/' %}active{% endif %}">{% icon "activity" "w-4 h-4" %} Disaster Operations</a>
+        <a href="/admin/alerts/" class="dash-link {% if request.path == '/admin/alerts/' %}active{% endif %}">{% icon "siren" "w-4 h-4" %} Disaster Alerts</a>
+        <div class="dash-section-label">System</div>
+        <a href="/admin/notifications/" class="dash-link {% if 'admin/notifications' in request.path %}active{% endif %}">{% icon "bell" "w-4 h-4" %} Notifications</a>
+        <a href="/admin/settings/" class="dash-link {% if request.path == '/admin/settings/' %}active{% endif %}">{% icon "settings" "w-4 h-4" %} Settings</a>
+      {% endif %}
+
+      <div class="pt-3 mt-3 border-t border-white/10">
+        <div class="dash-section-label">Account</div>
+        {% if request.user.role == 'donor' %}
+          <a href="/donor/profile/" class="dash-link {% if 'profile' in request.path %}active{% endif %}">{% icon "user" "w-4 h-4" %} Profile</a>
+          <a href="/donor/addresses/" class="dash-link {% if 'addresses' in request.path %}active{% endif %}">{% icon "pin" "w-4 h-4" %} Saved Addresses</a>
+          <a href="/donor/settings/" class="dash-link {% if request.path == '/donor/settings/' %}active{% endif %}">{% icon "settings" "w-4 h-4" %} Settings</a>
+          <a href="/donor/help/" class="dash-link {% if 'help' in request.path %}active{% endif %}">{% icon "help" "w-4 h-4" %} Help</a>
+        {% else %}
+          <a href="/volunteers/{{ request.user.id }}/" class="dash-link {% if 'volunteers/' in request.path %}active{% endif %}">{% icon "user" "w-4 h-4" %} Profile</a>
+          <a href="/notifications/" class="dash-link {% if request.path == '/notifications/' %}active{% endif %}">{% icon "bell" "w-4 h-4" %} Notifications</a>
+          <a href="/messages/" class="dash-link {% if 'messages' in request.path %}active{% endif %}">{% icon "message" "w-4 h-4" %} Messages</a>
+          <a href="/support/" class="dash-link {% if request.path == '/support/' %}active{% endif %}">{% icon "headset" "w-4 h-4" %} Support</a>
+          <a href="{% if request.user.role == 'volunteer' %}/volunteer/help/{% else %}/admin/help/{% endif %}" class="dash-link {% if 'help' in request.path %}active{% endif %}">{% icon "help" "w-4 h-4" %} Help</a>
+        {% endif %}
+      </div>
+    </nav>
+
+    <div class="p-3 border-t border-white/10">
+      <a href="{% if request.user.role == 'donor' %}/donor/profile/{% elif request.user.role == 'volunteer' %}/volunteers/{{ request.user.id }}/{% else %}/admin/settings/{% endif %}"
+         class="flex items-center gap-3 p-2 rounded-xl hover:bg-white/10 transition-colors mb-1">
+        {% avatar user=request.user css_class="w-9 h-9 text-xs" %}
+        <div class="min-w-0">
+          <div class="text-sm font-semibold text-white truncate">{{ request.user.name }}</div>
+          <div class="text-[10px] text-white/45 capitalize">{{ request.user.role }}</div>
+        </div>
+      </a>
+      <form method="post" action="/logout/">
+        {% csrf_token %}
+        <button type="submit" class="dash-link w-full text-red-400 hover:bg-red-500/10 hover:text-red-300">{% icon "logout" "w-4 h-4" %} Logout</button>
+      </form>
+    </div>
+  </aside>
+
+  {# ===== Mobile top bar ===== #}
+  <header class="md:hidden h-14 flex items-center justify-between px-4 pb-sidebar-dark border-b border-white/10 sticky top-0 z-40">
+    <a href="{% if request.user.role == 'donor' %}/donor/dashboard/{% elif request.user.role == 'volunteer' %}/volunteer/dashboard/{% else %}/admin/dashboard/{% endif %}" class="flex items-center gap-2 font-serif font-semibold text-white">
+      {% logo "w-6 h-6" %} PortionBridge
+    </a>
+    {% avatar user=request.user css_class="w-8 h-8 text-xs" %}
+  </header>
+
+  {# ===== Main ===== #}
+  <main class="md:pl-64 min-h-screen">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      {% block dash_content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}
