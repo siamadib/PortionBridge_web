@@ -13,7 +13,7 @@
       const res = await PB.api('/volunteer/dashboard');
       const { stats = {}, activeMissions = [], nearbyOpportunities = [] } = res.data || {};
       const html = `
-        <div class="max-w-6xl mx-auto px-1 sm:px-2 space-y-6">
+        <div class="w-full space-y-6">
           <div class="rounded-2xl p-6 md:p-7 bg-gradient-to-r from-[#1e3a8a] via-[#35206f] to-[#6d45bd] text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-mono uppercase tracking-wider mb-2"><i data-lucide="navigation" class="w-3 h-3"></i> Volunteer Dispatch</div>
@@ -58,7 +58,7 @@
     const res = await PB.api('/donations?status=pending&limit=50').catch(() => ({ data: [] }));
     const items = res.data || [];
     const html = `
-      <div class="max-w-6xl mx-auto px-1 sm:px-2 space-y-6">
+      <div class="w-full space-y-6">
         <div class="rounded-2xl p-6 bg-gradient-to-r from-[#1e3a8a] via-[#35206f] to-[#6d45bd] text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-mono uppercase tracking-wider mb-2"><i data-lucide="compass" class="w-3 h-3"></i> Open Pickups</div>
@@ -92,7 +92,7 @@
     const rows = res.data || [];
     const title = mode === 'active' ? 'Active Missions' : 'Mission History';
     const html = `
-      <div class="max-w-5xl mx-auto px-1 sm:px-2 space-y-6">
+      <div class="w-full space-y-6">
         <div class="rounded-2xl p-6 bg-gradient-to-r from-[#1e3a8a] via-[#35206f] to-[#6d45bd] text-white shadow-lg flex items-center justify-between gap-4">
           <div>
             <h2 class="font-serif text-2xl font-bold">${title}</h2>
@@ -122,7 +122,7 @@
     const my = myRes.data;
     const teams = allRes.data || [];
     const html = `
-      <div class="max-w-5xl mx-auto px-1 sm:px-2 space-y-6">
+      <div class="w-full space-y-6">
         <div class="rounded-2xl p-6 bg-gradient-to-r from-[#1e3a8a] via-[#35206f] to-[#6d45bd] text-white shadow-lg">
           <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-mono uppercase tracking-wider mb-2"><i data-lucide="users" class="w-3 h-3"></i> Team Dispatch</div>
           <h2 class="font-serif text-2xl font-bold">${my ? PB.escapeHtml(my.name) : 'Volunteer Teams'}</h2>

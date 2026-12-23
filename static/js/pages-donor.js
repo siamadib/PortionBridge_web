@@ -28,7 +28,7 @@
       const s = sumRes.data || {};
       const items = listRes.data || [];
       const html = `
-        <div class="max-w-6xl mx-auto px-1 sm:px-2 space-y-6">
+        <div class="w-full space-y-6">
           <div class="rounded-2xl p-6 md:p-7 bg-gradient-to-r from-[#241246] via-[#35206f] to-[#6d45bd] text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-5">
             <div>
               <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-mono uppercase tracking-wider mb-2"><i data-lucide="sparkles" class="w-3 h-3"></i> Donor Dashboard</div>
@@ -98,42 +98,74 @@
   function renderCreateDonation(app) {
     const presetCat = new URLSearchParams(location.search).get('category') === 'clothes' ? 'clothes' : 'food';
     const html = `
-      <div class="max-w-3xl mx-auto px-1 sm:px-2 space-y-6">
-        <div class="rounded-2xl p-6 bg-gradient-to-r from-[#241246] via-[#35206f] to-[#6d45bd] text-white shadow-lg">
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-mono uppercase tracking-wider mb-2"><i data-lucide="heart-handshake" class="w-3 h-3"></i> Share Surplus</div>
-          <h2 class="font-serif text-2xl font-bold">Create a New Donation</h2>
-          <p class="text-xs sm:text-sm text-white/80 mt-1">Share details so nearby verified volunteers can claim and pick up quickly.</p>
+      <div class="w-full space-y-6">
+        <div class="rounded-2xl p-6 bg-gradient-to-r from-[#241246] via-[#35206f] to-[#6d45bd] text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-mono uppercase tracking-wider mb-2"><i data-lucide="heart-handshake" class="w-3 h-3"></i> Share Surplus</div>
+            <h2 class="font-serif text-2xl font-bold">Create a New Donation</h2>
+            <p class="text-xs sm:text-sm text-white/80 mt-1">Share details so nearby verified volunteers can claim and pick up quickly.</p>
+          </div>
+          <a href="/donor/my-donations" data-link class="px-4 py-2.5 rounded-xl bg-white/15 border border-white/25 text-white text-xs font-bold hover:bg-white/25 shrink-0">View My Donations →</a>
         </div>
 
-        <div class="pb-card p-6 md:p-8 border-t-4 border-t-[#6d45bd]">
-          <form id="create-donation-form" class="space-y-5">
-            <div>
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-text-secondary mb-2">Category</label>
-              <div class="grid grid-cols-2 gap-3">
-                <label class="cursor-pointer"><input type="radio" name="category" value="food" ${presetCat === 'food' ? 'checked' : ''} class="peer sr-only" /><div class="p-3.5 rounded-xl border-2 border-border text-center text-sm font-bold peer-checked:border-[#6d45bd] peer-checked:bg-dash-primary-soft peer-checked:text-dash-primary transition-all">🍲 Food Donation</div></label>
-                <label class="cursor-pointer"><input type="radio" name="category" value="clothes" ${presetCat === 'clothes' ? 'checked' : ''} class="peer sr-only" /><div class="p-3.5 rounded-xl border-2 border-border text-center text-sm font-bold peer-checked:border-[#6d45bd] peer-checked:bg-dash-primary-soft peer-checked:text-dash-primary transition-all">🧥 Clothes Donation</div></label>
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-8 pb-card p-6 md:p-8 border-t-4 border-t-[#6d45bd]">
+            <form id="create-donation-form" class="space-y-5">
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-text-secondary mb-2">Category</label>
+                <div class="grid grid-cols-2 gap-3">
+                  <label class="cursor-pointer"><input type="radio" name="category" value="food" ${presetCat === 'food' ? 'checked' : ''} class="peer sr-only" /><div class="p-3.5 rounded-xl border-2 border-border text-center text-sm font-bold peer-checked:border-[#6d45bd] peer-checked:bg-dash-primary-soft peer-checked:text-dash-primary transition-all">🍲 Food Donation</div></label>
+                  <label class="cursor-pointer"><input type="radio" name="category" value="clothes" ${presetCat === 'clothes' ? 'checked' : ''} class="peer sr-only" /><div class="p-3.5 rounded-xl border-2 border-border text-center text-sm font-bold peer-checked:border-[#6d45bd] peer-checked:bg-dash-primary-soft peer-checked:text-dash-primary transition-all">🧥 Clothes Donation</div></label>
+                </div>
+              </div>
+              <div><label class="block text-[11px] font-bold uppercase tracking-wider text-text-secondary mb-1">Donation Title *</label><input name="title" required placeholder="e.g. Fresh Cooked Biryani — 20 Boxes" class="w-full px-4 py-2.5 rounded-xl bg-page border border-border text-sm focus:outline-none focus:border-dash-primary focus:ring-2 focus:ring-dash-primary/15" /></div>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div><label class="block text-[11px] font-bold uppercase tracking-wider text-text-secondary mb-1">Quantity *</label><input name="quantity" type="number" min="1" value="10" required class="w-full px-4 py-2.5 rounded-xl bg-page border border-border text-sm focus:outline-none focus:border-dash-primary" /></div>
+                <div><label class="block text-[11px] font-bold uppercase tracking-wider text-text-secondary mb-1">Unit</label><input name="unit" value="${presetCat === 'food' ? 'box' : 'piece'}" class="w-full px-4 py-2.5 rounded-xl bg-page border border-border text-sm focus:outline-none focus:border-dash-primary" /></div>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div><label class="block text-[11px] font-bold uppercase tracking-wider text-text-secondary mb-1">Area / Zone *</label><input name="area" required value="${PB.escapeHtml(PB.State.user?.area || '')}" placeholder="e.g. Dhanmondi" class="w-full px-4 py-2.5 rounded-xl bg-page border border-border text-sm focus:outline-none focus:border-dash-primary" /></div>
+                <div><label class="block text-[11px] font-bold uppercase tracking-wider text-text-secondary mb-1">Expiry / Best Before</label><input name="expiry_time" type="datetime-local" class="w-full px-4 py-2.5 rounded-xl bg-page border border-border text-sm focus:outline-none focus:border-dash-primary" /></div>
+              </div>
+              <div><label class="block text-[11px] font-bold uppercase tracking-wider text-text-secondary mb-1">Pickup Address</label><input name="pickup_address" placeholder="House, Road, Block, Landmark" class="w-full px-4 py-2.5 rounded-xl bg-page border border-border text-sm focus:outline-none focus:border-dash-primary" /></div>
+              <div><label class="block text-[11px] font-bold uppercase tracking-wider text-text-secondary mb-1">Description</label><textarea name="description" rows="3" placeholder="Packaging notes, allergen info, pickup instructions..." class="w-full px-4 py-2.5 rounded-xl bg-page border border-border text-sm focus:outline-none focus:border-dash-primary"></textarea></div>
+              <div class="p-4 rounded-xl bg-page border border-dashed border-border flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-dash-primary-soft text-dash-primary flex items-center justify-center shrink-0"><i data-lucide="image-plus" class="w-5 h-5"></i></div>
+                <div class="flex-1 min-w-0">
+                  <label class="block text-xs font-bold text-text-primary">Upload Photo <span class="font-normal text-text-muted">(optional, magic-byte verified)</span></label>
+                  <input id="donation-photo" type="file" accept="image/*" class="w-full text-xs text-text-muted mt-1" />
+                </div>
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl text-white font-bold text-sm shadow-md hover:opacity-95 transition-opacity inline-flex items-center justify-center gap-2" style="background:linear-gradient(90deg,#35206f,#6d45bd)"><i data-lucide="send" class="w-4 h-4"></i> Post Donation</button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-4 space-y-4">
+            <div class="pb-card p-6 space-y-4">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-300 flex items-center justify-center"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+                <div>
+                  <h3 class="font-bold text-sm">Handover Checklist</h3>
+                  <p class="text-[11px] text-text-muted">For fast &amp; safe volunteer pickup</p>
+                </div>
+              </div>
+              <ul class="space-y-3 text-xs text-text-secondary">
+                <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-dash-primary-soft text-dash-primary font-bold flex items-center justify-center shrink-0 text-[10px]">1</span><span>Pack food cleanly in sealed boxes or containers to keep it fresh.</span></li>
+                <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-dash-primary-soft text-dash-primary font-bold flex items-center justify-center shrink-0 text-[10px]">2</span><span>Add accurate expiry/best-before time and allergen notes if any.</span></li>
+                <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-dash-primary-soft text-dash-primary font-bold flex items-center justify-center shrink-0 text-[10px]">3</span><span>Clear photos help volunteers prepare the right vehicle (bike/car/van).</span></li>
+                <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-dash-primary-soft text-dash-primary font-bold flex items-center justify-center shrink-0 text-[10px]">4</span><span>Once claimed, you can coordinate instantly in Live Chat.</span></li>
+              </ul>
+            </div>
+
+            <div class="pb-card p-6 bg-gradient-to-br from-[#f5effb] to-white dark:from-[#241246]/50 dark:to-surface border border-[#6d45bd]/15">
+              <div class="flex items-center gap-2 text-dash-primary text-xs font-bold uppercase tracking-wider mb-2"><i data-lucide="zap" class="w-4 h-4"></i> Atomic Claiming</div>
+              <p class="text-xs text-text-secondary leading-relaxed">Your donation is broadcast instantly to nearby volunteers with row-level database locking so two couriers never double-claim your pickup.</p>
+              <div class="mt-4 pt-4 border-t border-border flex items-center justify-between text-xs">
+                <a href="/donor/addresses" data-link class="font-bold text-dash-primary hover:underline">Saved Addresses →</a>
+                <a href="/donor/discover-volunteers" data-link class="font-bold text-text-secondary hover:text-dash-primary">See Volunteers</a>
               </div>
             </div>
-            <div><label class="block text-[11px] font-bold uppercase tracking-wider text-text-secondary mb-1">Donation Title *</label><input name="title" required placeholder="e.g. Fresh Cooked Biryani — 20 Boxes" class="w-full px-4 py-2.5 rounded-xl bg-page border border-border text-sm focus:outline-none focus:border-dash-primary focus:ring-2 focus:ring-dash-primary/15" /></div>
-            <div class="grid sm:grid-cols-2 gap-4">
-              <div><label class="block text-[11px] font-bold uppercase tracking-wider text-text-secondary mb-1">Quantity *</label><input name="quantity" type="number" min="1" value="10" required class="w-full px-4 py-2.5 rounded-xl bg-page border border-border text-sm focus:outline-none focus:border-dash-primary" /></div>
-              <div><label class="block text-[11px] font-bold uppercase tracking-wider text-text-secondary mb-1">Unit</label><input name="unit" value="${presetCat === 'food' ? 'box' : 'piece'}" class="w-full px-4 py-2.5 rounded-xl bg-page border border-border text-sm focus:outline-none focus:border-dash-primary" /></div>
-            </div>
-            <div class="grid sm:grid-cols-2 gap-4">
-              <div><label class="block text-[11px] font-bold uppercase tracking-wider text-text-secondary mb-1">Area / Zone *</label><input name="area" required value="${PB.escapeHtml(PB.State.user?.area || '')}" placeholder="e.g. Dhanmondi" class="w-full px-4 py-2.5 rounded-xl bg-page border border-border text-sm focus:outline-none focus:border-dash-primary" /></div>
-              <div><label class="block text-[11px] font-bold uppercase tracking-wider text-text-secondary mb-1">Expiry / Best Before</label><input name="expiry_time" type="datetime-local" class="w-full px-4 py-2.5 rounded-xl bg-page border border-border text-sm focus:outline-none focus:border-dash-primary" /></div>
-            </div>
-            <div><label class="block text-[11px] font-bold uppercase tracking-wider text-text-secondary mb-1">Pickup Address</label><input name="pickup_address" placeholder="House, Road, Block, Landmark" class="w-full px-4 py-2.5 rounded-xl bg-page border border-border text-sm focus:outline-none focus:border-dash-primary" /></div>
-            <div><label class="block text-[11px] font-bold uppercase tracking-wider text-text-secondary mb-1">Description</label><textarea name="description" rows="3" placeholder="Packaging notes, allergen info, pickup instructions..." class="w-full px-4 py-2.5 rounded-xl bg-page border border-border text-sm focus:outline-none focus:border-dash-primary"></textarea></div>
-            <div class="p-4 rounded-xl bg-page border border-dashed border-border flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-dash-primary-soft text-dash-primary flex items-center justify-center shrink-0"><i data-lucide="image-plus" class="w-5 h-5"></i></div>
-              <div class="flex-1 min-w-0">
-                <label class="block text-xs font-bold text-text-primary">Upload Photo <span class="font-normal text-text-muted">(optional, magic-byte verified)</span></label>
-                <input id="donation-photo" type="file" accept="image/*" class="w-full text-xs text-text-muted mt-1" />
-              </div>
-            </div>
-            <button type="submit" class="w-full py-3 rounded-xl text-white font-bold text-sm shadow-md hover:opacity-95 transition-opacity inline-flex items-center justify-center gap-2" style="background:linear-gradient(90deg,#35206f,#6d45bd)"><i data-lucide="send" class="w-4 h-4"></i> Post Donation</button>
-          </form>
+          </div>
         </div>
       </div>`;
     app.innerHTML = PBShell.renderDashboard('New Donation', html);
@@ -164,7 +196,7 @@
       const res = await PB.api('/donations/my-history?limit=100');
       const items = res.data || [];
       const html = `
-        <div class="max-w-6xl mx-auto px-1 sm:px-2 space-y-6">
+        <div class="w-full space-y-6">
           <div class="rounded-2xl p-6 bg-gradient-to-r from-[#241246] via-[#35206f] to-[#6d45bd] text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-mono uppercase tracking-wider mb-2"><i data-lucide="package" class="w-3 h-3"></i> Donation History</div>
@@ -207,7 +239,7 @@
     const rows = res.data || [];
     const labelIcon = (l) => l === 'office' ? 'building-2' : (l === 'home' ? 'home' : 'map-pin');
     const html = `
-      <div class="max-w-5xl mx-auto px-1 sm:px-2 space-y-6">
+      <div class="w-full space-y-6">
         <div class="rounded-2xl p-6 md:p-7 bg-gradient-to-r from-[#241246] via-[#35206f] to-[#6d45bd] text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-mono uppercase tracking-wider mb-2"><i data-lucide="map-pin" class="w-3 h-3"></i> Pickup Locations</div>
@@ -279,7 +311,7 @@
     const res = await PB.api('/volunteer-discovery').catch(() => ({ data: [] }));
     const vols = res.data || [];
     const html = `
-      <div class="max-w-6xl mx-auto px-1 sm:px-2 space-y-6">
+      <div class="w-full space-y-6">
         <div class="rounded-2xl p-6 bg-gradient-to-r from-[#241246] via-[#35206f] to-[#6d45bd] text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-mono uppercase tracking-wider mb-2"><i data-lucide="compass" class="w-3 h-3"></i> Live Network</div>
@@ -319,7 +351,7 @@
     const res = await PB.api('/relief/pledges/mine').catch(() => ({ data: [] }));
     const rows = res.data || [];
     const html = `
-      <div class="max-w-5xl mx-auto px-1 sm:px-2 space-y-6">
+      <div class="w-full space-y-6">
         <div class="rounded-2xl p-6 bg-gradient-to-r from-[#241246] via-[#35206f] to-[#6d45bd] text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-mono uppercase tracking-wider mb-2"><i data-lucide="hand-heart" class="w-3 h-3"></i> Emergency Aid</div>

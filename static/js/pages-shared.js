@@ -28,7 +28,7 @@
       if (d.volunteer_id && (isDonor || d.volunteer_id === user.id)) actionButtons.push(`<a href="/messages?donation=${d.id}" data-link class="px-4 py-2 rounded-xl border border-dash-primary text-dash-primary text-xs font-bold">Open Live Chat</a>`);
 
       const html = `
-        <div class="max-w-4xl mx-auto space-y-6">
+        <div class="w-full space-y-6">
           <div class="pb-card p-6">
             <div class="flex flex-wrap justify-between items-start gap-4">
               <div>
@@ -96,7 +96,7 @@
     const activeId = selected || (threads[0] ? threads[0].donation_id : 0);
 
     const html = `
-      <div class="max-w-5xl mx-auto px-1 sm:px-2 space-y-6">
+      <div class="w-full space-y-6">
         <div class="rounded-2xl p-6 bg-gradient-to-r from-[#241246] via-[#35206f] to-[#6d45bd] text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-mono uppercase tracking-wider mb-2"><i data-lucide="message-square" class="w-3 h-3"></i> Live WebSocket Chat</div>
@@ -188,7 +188,7 @@
     };
 
     const html = `
-      <div class="max-w-4xl mx-auto px-1 sm:px-2 space-y-6">
+      <div class="w-full space-y-6">
         <div class="rounded-2xl p-6 bg-gradient-to-r from-[#241246] via-[#35206f] to-[#6d45bd] text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-mono uppercase tracking-wider mb-2"><i data-lucide="bell-ring" class="w-3 h-3"></i> Live Activity</div>
@@ -252,7 +252,7 @@
     ];
 
     const html = `
-      <div class="max-w-5xl mx-auto px-1 sm:px-2 space-y-6">
+      <div class="w-full space-y-6">
         <div class="rounded-2xl p-6 md:p-7 bg-gradient-to-r from-[#241246] via-[#35206f] to-[#6d45bd] text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-mono uppercase tracking-wider mb-2"><i data-lucide="trophy" class="w-3 h-3"></i> Community Champions</div>
@@ -315,7 +315,7 @@
   async function renderProfile(app) {
     const u = PB.State.user;
     const html = `
-      <div class="max-w-4xl mx-auto px-1 sm:px-2 space-y-6">
+      <div class="w-full space-y-6">
         <!-- Cover + Avatar Card -->
         <div class="pb-card overflow-hidden">
           <div class="h-28 sm:h-32 bg-gradient-to-r from-[#241246] via-[#4d2899] to-[#6d45bd] relative">
@@ -433,7 +433,7 @@
     const res = await PB.api('/support/tickets').catch(() => ({ data: [] }));
     const rows = res.data || [];
     const html = `
-      <div class="max-w-5xl mx-auto px-1 sm:px-2 space-y-6">
+      <div class="w-full space-y-6">
         <div class="rounded-2xl p-6 md:p-7 bg-gradient-to-r from-[#241246] via-[#35206f] to-[#6d45bd] text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-mono uppercase tracking-wider mb-2"><i data-lucide="headset" class="w-3 h-3"></i> Help Center</div>
@@ -519,7 +519,7 @@
     const res = await PB.api('/relief/incidents').catch(() => ({ data: [] }));
     const incidents = res.data || [];
     const body = `
-      <div class="max-w-6xl mx-auto px-1 sm:px-2 space-y-6">
+      <div class="w-full space-y-6">
         <div class="rounded-2xl p-6 md:p-7 bg-gradient-to-r from-[#241246] via-[#35206f] to-[#6d45bd] text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-mono uppercase tracking-wider mb-2"><i data-lucide="siren" class="w-3 h-3"></i> Live GIS Map</div>

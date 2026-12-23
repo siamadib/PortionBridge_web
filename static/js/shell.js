@@ -239,7 +239,7 @@
               </div>
             </div>
           </header>
-          <main class="p-4 md:p-6 lg:p-8 max-w-screen-2xl mx-auto animate-fade-in">
+          <main class="w-full p-4 md:p-6 lg:p-8 animate-fade-in">
             ${contentHtml}
           </main>
         </div>

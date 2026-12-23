@@ -25,7 +25,7 @@
       const res = await PB.api('/admin/dashboard');
       const { kpis = {}, recentDonations = [] } = res.data || {};
       const html = `
-        <div class="max-w-6xl mx-auto px-1 sm:px-2 space-y-6">
+        <div class="w-full space-y-6">
           ${adminBanner('Command Center', 'Admin Dashboard', 'Real-time oversight across users, donations, teams, reports, and support.', 'Total Users', kpis.totalUsers)}
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             ${kpi('Total Users', kpis.totalUsers, 'users', 'text-violet-600 bg-violet-50 dark:bg-violet-900/30')}
@@ -57,7 +57,7 @@
   async function renderUsers(app) {
     const res = await PB.api('/admin/users').catch(() => ({ data: [] }));
     const users = res.data || [];
-    const html = `<div class="max-w-6xl mx-auto px-1 sm:px-2 space-y-6">
+    const html = `<div class="w-full space-y-6">
       ${adminBanner('Directory', 'User Management', 'Manage donors, volunteers, and account statuses.', 'Total', users.length)}
       <div class="pb-card overflow-hidden"><div class="overflow-x-auto">
         <table class="w-full text-sm">
@@ -85,7 +85,7 @@
     const res = await PB.api(live ? '/admin/live-operations' : '/admin/donations').catch(() => ({ data: [] }));
     const rows = res.data || [];
     const title = live ? 'Live Operations' : 'Donations';
-    const html = `<div class="max-w-6xl mx-auto px-1 sm:px-2 space-y-6">
+    const html = `<div class="w-full space-y-6">
       ${adminBanner(live ? 'Real-Time' : 'Oversight', title, live ? 'Active donations currently moving through the network.' : 'Complete list of donations across PortionBridge.', 'Records', rows.length)}
       <div class="pb-card overflow-hidden"><div class="overflow-x-auto">
         <table class="w-full text-sm">
@@ -107,7 +107,7 @@
   async function renderVolunteersTeams(app) {
     const res = await PB.api('/admin/volunteers-teams').catch(() => ({ data: { volunteers: [], teams: [] } }));
     const { volunteers = [], teams = [] } = res.data || {};
-    const html = `<div class="max-w-6xl mx-auto px-1 sm:px-2 space-y-6">
+    const html = `<div class="w-full space-y-6">
       ${adminBanner('Logistics', 'Volunteers & Teams', 'Monitor active volunteer couriers and response squads.', 'Teams', teams.length)}
       <div class="grid lg:grid-cols-2 gap-6">
         <div class="pb-card overflow-hidden"><div class="px-5 py-4 border-b border-border font-bold text-sm">Volunteers (${volunteers.length})</div><div class="divide-y divide-border">${volunteers.map(v => `<div class="p-4 flex justify-between items-center"><div><div class="font-bold text-sm">${PB.escapeHtml(v.name)}</div><div class="text-xs text-text-muted">${PB.escapeHtml(v.area || '')} · ${PB.escapeHtml(v.vehicle_type)}</div></div><span class="px-2.5 py-0.5 rounded-full bg-dash-primary-soft text-dash-primary text-xs font-bold">${v.completed_missions || 0} done</span></div>`).join('')}</div></div>
@@ -121,7 +121,7 @@
   async function renderReports(app) {
     const res = await PB.api('/admin/reports').catch(() => ({ data: [] }));
     const rows = res.data || [];
-    const html = `<div class="max-w-5xl mx-auto px-1 sm:px-2 space-y-6">
+    const html = `<div class="w-full space-y-6">
       ${adminBanner('Moderation', 'Community Reports', 'Review, resolve, or dismiss flagged incidents and users.', 'Reports', rows.length)}
       <div class="pb-card divide-y divide-border">${rows.map(r => `<div class="p-5 flex flex-wrap justify-between items-center gap-3"><div><div class="font-bold text-sm">${PB.escapeHtml(r.reason)}</div><div class="text-xs text-text-muted mt-0.5">${PB.escapeHtml(r.description || '')}</div></div><div class="flex items-center gap-2">${PB.statusBadge(r.status)} ${r.status === 'pending' ? `<button onclick="PBPagesAdmin.reportAction(${r.id},'resolve')" class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">Resolve</button><button onclick="PBPagesAdmin.reportAction(${r.id},'dismiss')" class="px-3 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">Dismiss</button>` : ''}</div></div>`).join('') || `<div class="p-12 text-center text-sm text-text-muted">No reports submitted.</div>`}</div>
     </div>`;
@@ -136,7 +136,7 @@
   }
 
   async function renderAnnouncements(app) {
-    const html = `<div class="max-w-3xl mx-auto px-1 sm:px-2 space-y-6">
+    const html = `<div class="w-full space-y-6">
       ${adminBanner('Broadcast', 'Live Announcements', 'Push real-time WebSocket notifications instantly to all users or specific roles.')}
       <div class="pb-card p-6 border-t-4 border-t-[#6d45bd]">
         <form id="announce-form" class="space-y-4">
@@ -159,7 +159,7 @@
   async function renderSupportInbox(app) {
     const res = await PB.api('/admin/support').catch(() => ({ data: [] }));
     const rows = res.data || [];
-    const html = `<div class="max-w-5xl mx-auto px-1 sm:px-2 space-y-6">
+    const html = `<div class="w-full space-y-6">
       ${adminBanner('Support Desk', 'Support Inbox', 'View and track user inquiries and dispute tickets.', 'Tickets', rows.length)}
       <div class="pb-card divide-y divide-border">${rows.map(t => `<div class="p-5 flex justify-between items-center hover:bg-surface-hover/40"><div><div class="font-bold text-sm">${PB.escapeHtml(t.subject)}</div><div class="text-xs text-text-muted mt-0.5">${PB.escapeHtml(t.user_name)} (${PB.escapeHtml(t.user_role)}) · ${PB.formatDate(t.created_at)}</div></div>${PB.statusBadge(t.status)}</div>`).join('') || `<div class="p-12 text-center text-sm text-text-muted">No support tickets.</div>`}</div>
     </div>`;
@@ -170,7 +170,7 @@
   async function renderAuditLogs(app) {
     const res = await PB.api('/admin/audit-logs').catch(() => ({ data: [] }));
     const rows = res.data || [];
-    const html = `<div class="max-w-6xl mx-auto px-1 sm:px-2 space-y-6">
+    const html = `<div class="w-full space-y-6">
       ${adminBanner('Security', 'Audit Logs', 'Chronological trail of logins, registrations, and moderation events.', 'Events', rows.length)}
       <div class="pb-card overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-xs">
         <thead class="bg-surface-hover/60 uppercase text-text-muted font-bold"><tr><th class="px-5 py-3 text-left">Time</th><th class="px-5 py-3 text-left">User</th><th class="px-5 py-3 text-left">Action</th><th class="px-5 py-3 text-left">IP</th></tr></thead>
@@ -184,7 +184,7 @@
   async function renderAlerts(app) {
     const res = await PB.api('/alerts').catch(() => ({ data: [] }));
     const rows = res.data || [];
-    const html = `<div class="max-w-5xl mx-auto px-1 sm:px-2 space-y-6">
+    const html = `<div class="w-full space-y-6">
       ${adminBanner('Emergency', 'Disaster Alerts', 'Active nationwide weather and disaster alerts.', 'Active', rows.length)}
       <div class="pb-card p-6 space-y-3">${rows.map(a => `<div class="p-4 rounded-xl bg-page border border-border flex justify-between items-center gap-3"><span><strong class="text-sm">${PB.escapeHtml(a.title)}</strong><span class="block text-xs text-text-muted mt-0.5">${PB.escapeHtml(a.message)}</span></span>${PB.statusBadge(a.severity)}</div>`).join('') || `<p class="text-sm text-text-muted text-center py-8">No active disaster alerts.</p>`}</div>
     </div>`;
