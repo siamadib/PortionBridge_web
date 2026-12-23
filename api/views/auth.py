@@ -108,14 +108,36 @@ def register(request):
     if existing:
         return fail("An account with this email already exists.", status=409)
 
+    profile_photo_url = None
+    file_obj = request.FILES.get("profile_photo") or request.FILES.get("photo") or request.FILES.get("image")
+    if file_obj:
+        import os, uuid
+        from django.conf import settings
+        from .common import ALLOWED_IMAGE_EXTS, _validate_image_magic
+        if file_obj.size > 5 * 1024 * 1024:
+            return fail("Profile picture must be 5MB or smaller.", status=400)
+        ext = os.path.splitext(file_obj.name)[1].lower()
+        if ext not in ALLOWED_IMAGE_EXTS:
+            return fail("Unsupported image format. Use JPG, PNG, GIF, or WebP.", status=400)
+        real_ext = _validate_image_magic(file_obj)
+        if not real_ext:
+            return fail("Invalid image file signature.", status=400)
+        target_dir = settings.MEDIA_ROOT / "profiles"
+        target_dir.mkdir(parents=True, exist_ok=True)
+        filename = f"{uuid.uuid4().hex}{real_ext}"
+        with open(target_dir / filename, "wb") as out:
+            for chunk in file_obj.chunks():
+                out.write(chunk)
+        profile_photo_url = f"/uploads/profiles/{filename}"
+
     pw_hash = hash_password(password)
     with db.atomic():
         user_id, _ = db.execute(
             """
-            INSERT INTO users (name, email, password, role, phone, address, email_verified, is_banned, is_deleted)
-            VALUES (%s, %s, %s, %s, %s, %s, 1, 0, 0)
+            INSERT INTO users (name, email, password, role, phone, address, profile_photo, email_verified, is_banned, is_deleted)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, 1, 0, 0)
             """,
-            [name, email, pw_hash, role, phone, address],
+            [name, email, pw_hash, role, phone, address, profile_photo_url],
         )
         if role == "volunteer":
             try:

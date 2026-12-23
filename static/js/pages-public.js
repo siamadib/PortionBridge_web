@@ -308,6 +308,20 @@
           <label class="cursor-pointer"><input type="radio" name="role" value="donor" ${presetRole === 'donor' ? 'checked' : ''} class="peer sr-only" /><div class="p-2.5 rounded-xl border-2 text-center text-xs font-bold border-slate-200 text-slate-700 peer-checked:border-[#6d45bd] peer-checked:bg-[#f5effb] peer-checked:text-[#35206f]">🍲 I'm a Donor</div></label>
           <label class="cursor-pointer"><input type="radio" name="role" value="volunteer" ${presetRole === 'volunteer' ? 'checked' : ''} class="peer sr-only" /><div class="p-2.5 rounded-xl border-2 text-center text-xs font-bold border-slate-200 text-slate-700 peer-checked:border-[#6d45bd] peer-checked:bg-[#f5effb] peer-checked:text-[#35206f]">🤝 I'm a Volunteer</div></label>
         </div>
+        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-300">
+          <div id="reg-photo-preview" class="w-12 h-12 rounded-full bg-gradient-to-br from-[#35206f] to-[#6d45bd] text-white flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+            <i data-lucide="camera" class="w-5 h-5"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <label class="block text-xs font-bold text-slate-700">Profile Picture <span class="font-normal text-slate-400">(Optional)</span></label>
+            <div class="flex items-center gap-2 mt-1">
+              <label for="reg-photo-input" class="cursor-pointer px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-[#6d45bd] text-[11px] font-semibold text-[#35206f] transition-colors">Choose photo</label>
+              <button type="button" id="reg-photo-clear" class="hidden text-[11px] font-semibold text-rose-600 hover:underline">Remove</button>
+              <span id="reg-photo-name" class="text-[11px] text-slate-400 truncate">JPG, PNG or WebP (max 5MB)</span>
+            </div>
+            <input id="reg-photo-input" name="profile_photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" />
+          </div>
+        </div>
         <div class="grid sm:grid-cols-2 gap-3">
           <div><label class="block text-xs font-bold uppercase text-slate-700 mb-1">Full Name</label><input name="name" required placeholder="Your full name" class="w-full px-3.5 py-2 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-[#6d45bd]" /></div>
           <div><label class="block text-xs font-bold uppercase text-slate-700 mb-1">Area / Zone</label><input name="area" placeholder="e.g. Dhanmondi" class="w-full px-3.5 py-2 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-[#6d45bd]" /></div>
@@ -323,13 +337,40 @@
     );
     PB.refreshIcons();
 
+    const photoInput = document.getElementById('reg-photo-input');
+    const photoPreview = document.getElementById('reg-photo-preview');
+    const photoClear = document.getElementById('reg-photo-clear');
+    const photoName = document.getElementById('reg-photo-name');
+    photoInput.addEventListener('change', () => {
+      const file = photoInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        photoPreview.innerHTML = `<img src="${ev.target.result}" alt="Preview" class="w-full h-full object-cover" />`;
+      };
+      reader.readAsDataURL(file);
+      photoName.textContent = file.name;
+      photoClear.classList.remove('hidden');
+    });
+    photoClear.addEventListener('click', () => {
+      photoInput.value = '';
+      photoPreview.innerHTML = `<i data-lucide="camera" class="w-5 h-5"></i>`;
+      photoName.textContent = 'JPG, PNG or WebP (max 5MB)';
+      photoClear.classList.add('hidden');
+      PB.refreshIcons();
+    });
+
     document.getElementById('register-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const errBox = document.getElementById('auth-error');
       errBox.classList.add('hidden');
       const fd = new FormData(e.target);
       try {
-        const res = await PB.api('/auth/register', { method: 'POST', body: Object.fromEntries(fd.entries()) });
+        const hasFile = photoInput && photoInput.files && photoInput.files[0];
+        const res = await PB.api('/auth/register', {
+          method: 'POST',
+          body: hasFile ? fd : Object.fromEntries(fd.entries()),
+        });
         PB.setToken(res.data.accessToken);
         PB.State.user = res.data.user;
         PBWS.connectApp();

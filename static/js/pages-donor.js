@@ -166,35 +166,103 @@
   async function renderSavedAddresses(app) {
     const res = await PB.api('/saved-addresses').catch(() => ({ data: [] }));
     const rows = res.data || [];
+    const labelIcon = (l) => l === 'office' ? 'building-2' : (l === 'home' ? 'home' : 'map-pin');
     const html = `
-      <div class="max-w-3xl space-y-6">
-        <div class="pb-card p-6">
-          <h3 class="font-bold text-sm mb-3">Add Pickup Address</h3>
-          <form id="addr-form" class="grid sm:grid-cols-2 gap-3">
-            <input name="label" required placeholder="Label (Home, Restaurant...)" class="px-3.5 py-2 rounded-xl bg-page border border-border text-sm" />
-            <input name="area" required placeholder="Area / Zone" class="px-3.5 py-2 rounded-xl bg-page border border-border text-sm" />
-            <input name="address" required placeholder="Full street address" class="sm:col-span-2 px-3.5 py-2 rounded-xl bg-page border border-border text-sm" />
-            <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-[#6d45bd] text-white text-xs font-bold">Save Address</button>
-          </form>
+      <div class="max-w-5xl mx-auto px-1 sm:px-2 space-y-6">
+        <!-- Hero Banner -->
+        <div class="rounded-2xl p-6 md:p-7 bg-gradient-to-r from-[#241246] via-[#35206f] to-[#6d45bd] text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-mono uppercase tracking-wider mb-2">
+              <i data-lucide="map-pin" class="w-3 h-3"></i> Pickup Locations
+            </div>
+            <h2 class="font-serif text-2xl font-bold">Saved Addresses</h2>
+            <p class="text-xs sm:text-sm text-white/80 mt-1">Manage your favorite pickup points for faster food &amp; clothing donations.</p>
+          </div>
+          <div class="px-4 py-3 rounded-2xl bg-white/10 border border-white/20 text-center shrink-0">
+            <div class="text-2xl font-extrabold tabular-nums">${rows.length}</div>
+            <div class="text-[10px] uppercase tracking-wider text-white/70">Saved Points</div>
+          </div>
         </div>
-        <div class="space-y-3">
-          ${rows.map(a => `
-            <div class="pb-card p-4 flex items-center justify-between">
-              <div><div class="font-bold text-sm">${PB.escapeHtml(a.label)} ${a.is_default ? '<span class="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full ml-1">Default</span>' : ''}</div><div class="text-xs text-text-muted">${PB.escapeHtml(a.area)} — ${PB.escapeHtml(a.address)}</div></div>
-              <button onclick="PBPagesDonor.deleteAddr(${a.id})" class="text-xs font-semibold text-rose-600 hover:underline">Delete</button>
-            </div>`).join('') || `<div class="pb-card p-8 text-center text-sm text-text-muted">No saved addresses yet.</div>`}
+
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <!-- Add Form -->
+          <div class="lg:col-span-5 pb-card p-6 border-t-4 border-t-[#6d45bd]">
+            <div class="flex items-center gap-2.5 mb-4">
+              <div class="w-9 h-9 rounded-xl bg-dash-primary-soft text-dash-primary flex items-center justify-center"><i data-lucide="plus-circle" class="w-4 h-4"></i></div>
+              <div>
+                <h3 class="font-bold text-sm text-text-primary">Add New Address</h3>
+                <p class="text-[11px] text-text-muted">Volunteers will see this after claiming</p>
+              </div>
+            </div>
+            <form id="addr-form" class="space-y-3.5">
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-text-secondary mb-1">Label</label>
+                <input name="label" required placeholder="Home, Office, Restaurant..." class="w-full px-3.5 py-2.5 rounded-xl bg-page border border-border text-sm focus:outline-none focus:border-dash-primary focus:ring-2 focus:ring-dash-primary/15" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-text-secondary mb-1">Area / Zone</label>
+                <input name="area" required placeholder="e.g. Dhanmondi, Mirpur" class="w-full px-3.5 py-2.5 rounded-xl bg-page border border-border text-sm focus:outline-none focus:border-dash-primary focus:ring-2 focus:ring-dash-primary/15" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-text-secondary mb-1">Full Street Address</label>
+                <textarea name="address" rows="3" required placeholder="House, Road, Block, Landmark..." class="w-full px-3.5 py-2.5 rounded-xl bg-page border border-border text-sm focus:outline-none focus:border-dash-primary focus:ring-2 focus:ring-dash-primary/15"></textarea>
+              </div>
+              <label class="flex items-center gap-2 text-xs font-medium text-text-secondary cursor-pointer">
+                <input type="checkbox" name="is_default" value="1" class="w-4 h-4 rounded accent-[#6d45bd]" />
+                Set as default pickup address
+              </label>
+              <button type="submit" class="w-full py-2.5 rounded-xl text-white text-xs font-bold shadow-md hover:opacity-95 transition-opacity inline-flex items-center justify-center gap-2" style="background:linear-gradient(90deg,#35206f,#6d45bd)">
+                <i data-lucide="bookmark-plus" class="w-4 h-4"></i> Save Address
+              </button>
+            </form>
+          </div>
+
+          <!-- Saved List -->
+          <div class="lg:col-span-7 space-y-3.5">
+            ${rows.map(a => `
+              <div class="pb-card p-5 pb-hover-lift flex items-start gap-4 ${a.is_default ? 'ring-2 ring-[#6d45bd]/30' : ''}">
+                <div class="w-11 h-11 rounded-2xl shrink-0 flex items-center justify-center ${a.is_default ? 'bg-[#35206f] text-white' : 'bg-dash-primary-soft text-dash-primary'}">
+                  <i data-lucide="${labelIcon(a.label)}" class="w-5 h-5"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-bold text-sm capitalize text-text-primary">${PB.escapeHtml(a.custom_label || a.label)}</span>
+                    ${a.is_default ? '<span class="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 px-2 py-0.5 rounded-full"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Default</span>' : ''}
+                  </div>
+                  <p class="text-xs font-semibold text-dash-primary mt-0.5">${PB.escapeHtml(a.area)}</p>
+                  <p class="text-xs text-text-secondary mt-1 leading-relaxed">${PB.escapeHtml(a.address)}</p>
+                </div>
+                <div class="flex flex-col items-end gap-2 shrink-0">
+                  ${!a.is_default ? `<button onclick="PBPagesDonor.setDefaultAddr(${a.id})" class="px-2.5 py-1 rounded-lg bg-surface-hover hover:bg-dash-primary-soft text-[11px] font-semibold text-dash-primary transition-colors">Set Default</button>` : ''}
+                  <button onclick="PBPagesDonor.deleteAddr(${a.id})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors inline-flex items-center gap-1"><i data-lucide="trash-2" class="w-3 h-3"></i> Delete</button>
+                </div>
+              </div>`).join('') || `
+              <div class="pb-card p-12 text-center">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-dash-primary-soft text-dash-primary flex items-center justify-center mb-3"><i data-lucide="map-pin-off" class="w-6 h-6"></i></div>
+                <h4 class="font-bold text-sm">No saved addresses yet</h4>
+                <p class="text-xs text-text-muted mt-1">Add your first pickup point using the form on the left.</p>
+              </div>`}
+          </div>
         </div>
       </div>`;
     app.innerHTML = PBShell.renderDashboard('Saved Addresses', html);
     PB.refreshIcons();
     document.getElementById('addr-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = Object.fromEntries(fd.entries());
+      body.is_default = fd.get('is_default') === '1';
       try {
-        await PB.api('/saved-addresses', { method: 'POST', body: Object.fromEntries(new FormData(e.target).entries()) });
-        PB.toast('Address saved', 'success');
+        await PB.api('/saved-addresses', { method: 'POST', body });
+        PB.toast('Address saved!', 'success');
         renderSavedAddresses(app);
       } catch (err) { PB.toast(err.message, 'error'); }
     });
+  }
+
+  async function setDefaultAddr(id) {
+    try { await PB.api(`/saved-addresses/${id}`, { method: 'PATCH', body: { is_default: true } }); PB.toast('Default address updated!', 'success'); renderSavedAddresses(document.getElementById('app')); }
+    catch (err) { PB.toast(err.message, 'error'); }
   }
 
   async function deleteAddr(id) {
@@ -234,5 +302,5 @@
     PB.refreshIcons();
   }
 
-  window.PBPagesDonor = { renderDashboard, renderCreateDonation, renderMyDonations, renderSavedAddresses, deleteAddr, renderVolunteerDiscovery, renderMyPledges };
+  window.PBPagesDonor = { renderDashboard, renderCreateDonation, renderMyDonations, renderSavedAddresses, setDefaultAddr, deleteAddr, renderVolunteerDiscovery, renderMyPledges };
 })();

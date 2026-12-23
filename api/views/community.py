@@ -158,14 +158,18 @@ def profile_view(request, user_id=None):
     if request.method in ("PATCH", "PUT"):
         body = parse_json_body(request)
         fields, params = [], []
-        if "name" in body:
-            fields.append("name = %s"); params.append(body["name"])
+        if "name" in body and body["name"]:
+            fields.append("name = %s"); params.append(body["name"].strip())
         if "phone" in body:
-            fields.append("phone = %s"); params.append(body["phone"])
+            fields.append("phone = %s"); params.append((body["phone"] or "").strip() or None)
         if "area" in body or "address" in body:
-            fields.append("address = %s"); params.append(body.get("address") or body.get("area"))
+            fields.append("address = %s"); params.append((body.get("address") or body.get("area") or "").strip() or None)
         if "profile_photo" in body:
-            fields.append("profile_photo = %s"); params.append(body["profile_photo"])
+            photo_val = body["profile_photo"] or None
+            fields.append("profile_photo = %s"); params.append(photo_val)
+            fields.append("profile_picture = %s"); params.append(photo_val)
+        if "show_on_leaderboard" in body:
+            fields.append("show_on_leaderboard = %s"); params.append(1 if body["show_on_leaderboard"] else 0)
         if fields:
             params.append(request.pb_user["id"])
             db.execute(f"UPDATE users SET {', '.join(fields)} WHERE id = %s", params)
@@ -178,7 +182,12 @@ def profile_view(request, user_id=None):
             except Exception:
                 pass
         u = db.query_one(
-            "SELECT id, name, email, role, phone, address, address AS area, COALESCE(profile_photo, profile_picture) AS profile_photo FROM users WHERE id = %s",
+            """
+            SELECT id, name, email, role, phone, address, address AS area,
+                   COALESCE(profile_photo, profile_picture) AS profile_photo,
+                   CASE WHEN show_on_leaderboard = 0 THEN 1 ELSE 0 END AS leaderboard_opt_out
+            FROM users WHERE id = %s
+            """,
             [request.pb_user["id"]],
         )
         return ok(data={"user": u}, message="Profile updated successfully")
