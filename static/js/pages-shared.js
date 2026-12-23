@@ -96,28 +96,38 @@
     const activeId = selected || (threads[0] ? threads[0].donation_id : 0);
 
     const html = `
-      <div class="pb-card overflow-hidden grid md:grid-cols-12 min-h-[70vh]">
-        <div class="md:col-span-4 border-r border-border flex flex-col">
-          <div class="p-4 border-b border-border font-bold text-sm">Conversations (${threads.length})</div>
-          <div class="flex-1 overflow-y-auto divide-y divide-border">
-            ${threads.map(t => `
-              <a href="/messages?donation=${t.donation_id}" data-link class="block p-4 hover:bg-surface-hover/50 ${t.donation_id === activeId ? 'bg-dash-primary-soft' : ''}">
-                <div class="flex justify-between items-center"><span class="font-bold text-xs truncate">${PB.escapeHtml(t.title)}</span>${t.unread_count > 0 ? `<span class="bg-rose-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">${t.unread_count}</span>` : ''}</div>
-                <p class="text-[11px] text-text-muted truncate mt-1">${PB.escapeHtml(t.last_message || 'Start chatting...')}</p>
-              </a>`).join('') || `<div class="p-8 text-center text-xs text-text-muted">No active donation chats yet. Chats appear once a volunteer accepts a donation.</div>`}
+      <div class="max-w-5xl mx-auto px-1 sm:px-2 space-y-6">
+        <div class="rounded-2xl p-6 bg-gradient-to-r from-[#241246] via-[#35206f] to-[#6d45bd] text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-mono uppercase tracking-wider mb-2"><i data-lucide="message-square" class="w-3 h-3"></i> Live WebSocket Chat</div>
+            <h2 class="font-serif text-2xl font-bold">Messages</h2>
+            <p class="text-xs sm:text-sm text-white/80 mt-1">Real-time private chat between donors and assigned volunteers.</p>
           </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-xs font-bold text-emerald-200 shrink-0"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Live Connected</span>
         </div>
-        <div class="md:col-span-8 flex flex-col">
-          ${activeId ? `
-            <div class="p-4 border-b border-border flex justify-between items-center">
-              <span class="font-bold text-sm">Donation #${activeId} Live Chat</span>
-              <span class="text-[10px] font-mono text-emerald-600 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live</span>
+        <div class="pb-card overflow-hidden grid md:grid-cols-12 min-h-[62vh]">
+          <div class="md:col-span-4 border-r border-border flex flex-col">
+            <div class="p-4 border-b border-border font-bold text-sm flex items-center justify-between"><span>Conversations</span><span class="px-2 py-0.5 rounded-full bg-dash-primary-soft text-dash-primary text-[10px]">${threads.length}</span></div>
+            <div class="flex-1 overflow-y-auto divide-y divide-border">
+              ${threads.map(t => `
+                <a href="/messages?donation=${t.donation_id}" data-link class="block p-4 hover:bg-surface-hover/50 transition-colors ${t.donation_id === activeId ? 'bg-dash-primary-soft border-l-4 border-l-[#6d45bd]' : ''}">
+                  <div class="flex justify-between items-center gap-2"><span class="font-bold text-xs truncate">${PB.escapeHtml(t.title)}</span>${t.unread_count > 0 ? `<span class="bg-rose-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">${t.unread_count}</span>` : ''}</div>
+                  <p class="text-[11px] text-text-muted truncate mt-1">${PB.escapeHtml(t.last_message || 'Start chatting...')}</p>
+                </a>`).join('') || `<div class="p-10 text-center text-xs text-text-muted">No active donation chats yet. Chats appear once a volunteer accepts a donation.</div>`}
             </div>
-            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 max-h-[52vh]"></div>
-            <form id="chat-form" class="p-3 border-t border-border flex gap-2">
-              <input name="message" required placeholder="Type a message..." autocomplete="off" class="flex-1 px-4 py-2 rounded-xl bg-page border border-border text-sm focus:outline-none focus:border-dash-primary" />
-              <button type="submit" class="px-5 py-2 rounded-xl bg-[#6d45bd] text-white text-xs font-bold">Send</button>
-            </form>` : `<div class="flex-1 flex items-center justify-center text-sm text-text-muted p-8">Select a conversation to start messaging.</div>`}
+          </div>
+          <div class="md:col-span-8 flex flex-col">
+            ${activeId ? `
+              <div class="p-4 border-b border-border flex justify-between items-center bg-surface-hover/30">
+                <span class="font-bold text-sm">Donation #${activeId} Live Chat</span>
+                <a href="/donations/${activeId}" data-link class="text-xs font-bold text-dash-primary hover:underline">View Donation →</a>
+              </div>
+              <div id="chat-messages" class="flex-1 overflow-y-auto p-5 space-y-3 max-h-[48vh]"></div>
+              <form id="chat-form" class="p-3.5 border-t border-border flex gap-2 bg-surface-hover/20">
+                <input name="message" required placeholder="Type a message..." autocomplete="off" class="flex-1 px-4 py-2.5 rounded-xl bg-page border border-border text-sm focus:outline-none focus:border-dash-primary" />
+                <button type="submit" class="px-5 py-2.5 rounded-xl text-white text-xs font-bold shadow-sm" style="background:linear-gradient(90deg,#35206f,#6d45bd)">Send</button>
+              </form>` : `<div class="flex-1 flex flex-col items-center justify-center text-sm text-text-muted p-12"><div class="w-14 h-14 rounded-2xl bg-dash-primary-soft text-dash-primary flex items-center justify-center mb-3"><i data-lucide="messages-square" class="w-6 h-6"></i></div><p class="font-bold text-text-primary">Select a conversation</p><p class="text-xs mt-1">Choose a donation thread from the left to chat in real time.</p></div>`}
+          </div>
         </div>
       </div>`;
     app.innerHTML = PBShell.renderDashboard('Messages', html);
@@ -509,20 +519,27 @@
     const res = await PB.api('/relief/incidents').catch(() => ({ data: [] }));
     const incidents = res.data || [];
     const body = `
-      <div class="space-y-6">
-        <div class="pb-card p-6 bg-gradient-to-r from-[#241246] to-[#6d45bd] text-white">
-          <h2 class="font-serif text-2xl font-bold">🚨 Disaster Relief &amp; Emergency GIS Map</h2>
-          <p class="text-xs text-white/80 mt-1">Monitor active incidents across Bangladesh and coordinate relief supplies.</p>
+      <div class="max-w-6xl mx-auto px-1 sm:px-2 space-y-6">
+        <div class="rounded-2xl p-6 md:p-7 bg-gradient-to-r from-[#241246] via-[#35206f] to-[#6d45bd] text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-mono uppercase tracking-wider mb-2"><i data-lucide="siren" class="w-3 h-3"></i> Live GIS Map</div>
+            <h2 class="font-serif text-2xl font-bold">Disaster Relief &amp; Emergency Aid</h2>
+            <p class="text-xs sm:text-sm text-white/80 mt-1">Monitor active incidents across Bangladesh and coordinate relief supplies.</p>
+          </div>
+          <div class="px-4 py-2.5 rounded-2xl bg-white/10 border border-white/20 text-center shrink-0">
+            <div class="text-xl font-extrabold tabular-nums">${incidents.length}</div>
+            <div class="text-[10px] uppercase text-white/70">Incidents</div>
+          </div>
         </div>
-        <div class="pb-card p-2 h-[380px]" id="relief-map"></div>
+        <div class="pb-card p-2.5 h-[400px] shadow-md" id="relief-map"></div>
         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           ${incidents.map(inc => `
-            <div class="pb-card p-5">
-              <div class="flex justify-between items-start gap-2 mb-2"><span class="text-xs font-mono uppercase text-dash-primary">${PB.escapeHtml(inc.incident_type || 'incident')}</span>${PB.statusBadge(inc.severity)}</div>
+            <div class="pb-card p-5 pb-hover-lift">
+              <div class="flex justify-between items-start gap-2 mb-2.5"><span class="px-2 py-0.5 rounded-md bg-dash-primary-soft text-dash-primary text-[10px] font-bold uppercase">${PB.escapeHtml(inc.incident_type || 'incident')}</span>${PB.statusBadge(inc.severity)}</div>
               <h3 class="font-bold text-sm">${PB.escapeHtml(inc.title)}</h3>
-              <p class="text-xs text-text-muted mt-1">${PB.escapeHtml(inc.district)} · ${PB.escapeHtml(inc.status)}</p>
-              <p class="text-xs text-text-secondary mt-2">${PB.escapeHtml(inc.description || '')}</p>
-            </div>`).join('') || `<div class="pb-card p-10 text-center text-sm text-text-muted md:col-span-3">No active disaster incidents reported. Stay safe!</div>`}
+              <p class="text-xs text-text-muted mt-1 flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ${PB.escapeHtml(inc.district)} · ${PB.escapeHtml(inc.status)}</p>
+              <p class="text-xs text-text-secondary mt-2 leading-relaxed">${PB.escapeHtml(inc.description || '')}</p>
+            </div>`).join('') || `<div class="pb-card p-14 text-center md:col-span-3"><div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3"><i data-lucide="shield-check" class="w-6 h-6"></i></div><h4 class="font-bold text-sm">No active disaster incidents</h4><p class="text-xs text-text-muted mt-1">All monitored districts are currently clear. Stay safe!</p></div>`}
         </div>
       </div>`;
 
