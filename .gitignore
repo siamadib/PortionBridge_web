@@ -1,34 +1,28 @@
-# IDE / Editor configuration
-.vscode/
-.idea/
-
-# OS metadata
-.DS_Store
-Thumbs.db
-
-# Temporary/debug scripts
-check_*.js
-seed_*.js
-
-# Patch files
-*.patch
-
-# Environment files (secrets) — never commit; keep only the *.example templates
-.env
-.env.*
-!.env.example
-
-# Python
+# Python / Django
 __pycache__/
 *.py[cod]
+*.pyo
+*.pyd
+.Python
+*.so
 *.egg-info/
 .venv/
 venv/
+env/
 
-# Node (Tailwind CLI only — not shipped)
-node_modules/
+# Environment & secrets
+.env
 
-# Django runtime
-media/
-db.sqlite3
+# Django generated / user uploads
 staticfiles/
+media/donations/*
+media/profiles/*
+!media/donations/.gitkeep
+!media/profiles/.gitkeep
+
+# OS & IDE
+desktop.ini
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/

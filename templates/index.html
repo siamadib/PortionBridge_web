@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PortionBridge — Connecting Hearts, Bridging Meals &amp; Powering Disaster Relief</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            mono: ['IBM Plex Mono', 'ui-monospace', 'Consolas', 'monospace'],
+          },
+          colors: {
+            'dash-primary': 'var(--pb-primary)',
+            'dash-primary-hover': 'var(--pb-primary-hover)',
+            'dash-primary-soft': 'var(--pb-primary-soft)',
+            page: 'var(--pb-page)',
+            surface: 'var(--pb-surface)',
+            'surface-hover': 'var(--pb-surface-hover)',
+            border: 'var(--pb-border)',
+            'text-primary': 'var(--pb-text-primary)',
+            'text-secondary': 'var(--pb-text-secondary)',
+            'text-muted': 'var(--pb-text-muted)',
+            success: 'var(--pb-success)',
+            'success-soft': 'var(--pb-success-soft)',
+            warning: 'var(--pb-warning)',
+            'warning-soft': 'var(--pb-warning-soft)',
+            danger: 'var(--pb-danger)',
+            'danger-soft': 'var(--pb-danger-soft)',
+            info: 'var(--pb-info)',
+            'info-soft': 'var(--pb-info-soft)',
+            'primary-purple': '#6d45bd',
+            'primary-deep': '#35206f',
+            'primary-deeper': '#221244',
+            'primary-tint': '#f5effb',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/static/css/app.css" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body class="bg-page text-text-primary antialiased selection:bg-[#6d45bd]/20">
+  <div id="app"></div>
+  <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <script src="/static/js/core.js"></script>
+  <script src="/static/js/ws.js"></script>
+  <script src="/static/js/shell.js"></script>
+  <script src="/static/js/pages-public.js"></script>
+  <script src="/static/js/pages-donor.js"></script>
+  <script src="/static/js/pages-volunteer.js"></script>
+  <script src="/static/js/pages-shared.js"></script>
+  <script src="/static/js/pages-admin.js"></script>
+  <script src="/static/js/router.js"></script>
+</body>
+</html>
